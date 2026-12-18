@@ -49,6 +49,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;borde
 .menu button{background:#fff;border-radius:20px;padding:20px 6px;box-shadow:0 6px 20px #071a3314;font-size:14px}
 .menu .ic{display:block;font-size:34px;margin-bottom:8px}
 @media print{header,.bottomnav,.noprint{display:none}body{background:#fff;padding:0}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{padding:10px 12px}
+.wa{background:#dcf8e3!important;color:#075e2b}
+.call{background:#dbeafe!important;color:#073b8f}
+.empty{text-align:center;color:#5b6b82;padding:22px}
+.item{align-items:flex-start}
 </style><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -62,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;borde
 <label>Identifiant</label><input id="li" value="admin" autocomplete="username">
 <label>Mot de passe</label><input id="lp" type="password" placeholder="Mot de passe">
 <button class="btn" onclick="login()">🔐 Se connecter</button>
-<p class="small">Comptes démo : <b>admin / BAMAKO</b> • gestionnaire / 1234<br>caissier / 1234 • vendeur / 1234</p>
+<p class="small">Première connexion : <b>admin / BAMAKO</b><br>Configure ensuite ton entreprise dans Paramètres.</p>
 </div></div>
 
 <div id="app" class="hide">
@@ -86,36 +92,19 @@ var KEY='gestionpro_db_v1';
 function uid(){return Date.now()+Math.floor(Math.random()*9999);}
 function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.toISOString();}
 function seed(){return {
- entreprise:{nom:'Ma Boutique',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},
- users:[
-  {id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'},
-  {id:2,nom:'Gestionnaire',login:'gestionnaire',pass:'1234',role:'gestionnaire'},
-  {id:3,nom:'Caissier',login:'caissier',pass:'1234',role:'caissier'},
-  {id:4,nom:'Vendeur',login:'vendeur',pass:'1234',role:'vendeur'}],
- produits:[
-  {id:11,nom:'Riz 25kg',ref:'RIZ25',code:'1001',cat:'Alimentation',achat:11000,vente:13500,qte:40,seuil:5,fourn:'Grossiste Central',emoji:'🍚',photo:'',archive:false},
-  {id:12,nom:'Huile 5L',ref:'HUI5',code:'1002',cat:'Alimentation',achat:4500,vente:6000,qte:8,seuil:10,fourn:'Grossiste Central',emoji:'🫒',photo:'',archive:false},
-  {id:13,nom:'Sucre 1kg',ref:'SUC1',code:'1003',cat:'Alimentation',achat:550,vente:750,qte:120,seuil:20,fourn:'SOMACO',emoji:'🍬',photo:'',archive:false},
-  {id:14,nom:'Téléphone',ref:'TEL01',code:'2001',cat:'Électronique',achat:45000,vente:65000,qte:6,seuil:2,fourn:'Tech Mali',emoji:'📱',photo:'',archive:false},
-  {id:15,nom:'T-shirt',ref:'TSH01',code:'3001',cat:'Vêtements',achat:1800,vente:3500,qte:0,seuil:5,fourn:'Mode Bamako',emoji:'👕',photo:'',archive:false},
-  {id:16,nom:'Savon',ref:'SAV01',code:'4001',cat:'Hygiène',achat:250,vente:500,qte:200,seuil:30,fourn:'SOMACO',emoji:'🧼',photo:'',archive:false}],
- clients:[{id:21,nom:'Aminata Diallo',tel:'22370000001',adresse:'ACI 2000',email:''},
-          {id:22,nom:'Moussa Traoré',tel:'22370000002',adresse:'Kalaban',email:''}],
- fournisseurs:[{id:31,nom:'Grossiste Central',tel:'22320000001',adresse:'Grand Marché',email:''},
-               {id:32,nom:'SOMACO',tel:'22320000002',adresse:'Zone industrielle',email:''}],
- ventes:[
-  {id:41,num:'FAC-0001',date:daysAgo(2),clientId:21,vendeur:'admin',mode:'Espèces',remise:0,taxe:0,total:15000,paye:15000,items:[{produitId:13,nom:'Sucre 1kg',prix:750,achat:550,qte:20}]},
-  {id:42,num:'FAC-0002',date:daysAgo(1),clientId:22,vendeur:'caissier',mode:'Crédit',remise:0,taxe:0,total:27000,paye:10000,items:[{produitId:11,nom:'Riz 25kg',prix:13500,achat:11000,qte:2}]},
-  {id:43,num:'FAC-0003',date:new Date().toISOString(),clientId:null,vendeur:'admin',mode:'Orange Money',remise:0,taxe:0,total:12000,paye:12000,items:[{produitId:12,nom:'Huile 5L',prix:6000,achat:4500,qte:2}]}],
- achats:[{id:51,date:daysAgo(3),fournisseurId:31,produitId:11,nom:'Riz 25kg',qte:20,cout:11000,total:220000,paye:150000}],
- depenses:[{id:61,date:daysAgo(1),cat:'Transport',montant:5000,note:'Livraison'},
-           {id:62,date:new Date().toISOString(),cat:'Électricité',montant:8000,note:'EDM'}],
- mouvements:[],devis:[],journal:[{date:new Date().toISOString(),user:'système',action:'Base créée'}],
- compteurFacture:4
+ entreprise:{nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},
+ users:[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}],
+ produits:[],clients:[],fournisseurs:[],ventes:[],achats:[],depenses:[],
+ mouvements:[],devis:[],journal:[],
+ compteurFacture:1,compteurDevis:1
 };}
 var DB;
 try{DB=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){DB=seed();}
-DB.entreprise=Object.assign({nom:'Ma Boutique',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},DB.entreprise||{});
+DB.entreprise=Object.assign({nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},DB.entreprise||{});
+['users','produits','clients','fournisseurs','ventes','achats','depenses','mouvements','devis','journal'].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[];});
+if(!DB.users.length)DB.users=[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}];
+if(!DB.compteurFacture)DB.compteurFacture=DB.ventes.length+1;
+if(!DB.compteurDevis)DB.compteurDevis=DB.devis.length+1;
 var user=null,page='dashboard',cart=[],editProduit=null,editClient=null,editFourn=null;
 function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
 function fmt(n){return Math.round(+n||0).toLocaleString('fr-FR')+' '+DB.entreprise.devise;}
@@ -128,6 +117,56 @@ function clientNom(id){var c=DB.clients.find(function(x){return x.id==id;});retu
 function fournNom(id){var c=DB.fournisseurs.find(function(x){return x.id==id;});return c?c.nom:'-';}
 function resteVente(v){return Math.max(0,v.total-v.paye);}
 function resteAchat(a){return Math.max(0,a.total-a.paye);}
+function telPropre(t){var n=String(t||'').replace(/[^0-9+]/g,'');
+ if(n.indexOf('+')==0)n=n.slice(1);
+ if(n.indexOf('00')==0)n=n.slice(2);
+ if(n.length==8)n='223'+n;
+ return n;}
+function lienWhatsApp(tel,txt){return 'https://wa.me/'+telPropre(tel)+'?text='+encodeURIComponent(txt);}
+function ouvrirWhatsApp(tel,txt){window.open(lienWhatsApp(tel,txt),'_blank');}
+function boutonAppel(tel){return tel?'<a href="tel:+'+telPropre(tel)+'"><button class="btn2 call">📞 Appeler</button></a>':'';}
+function boutonsContact(tel,txt){if(!tel)return '';
+ return boutonAppel(tel)+' <a href="'+lienWhatsApp(tel,txt)+'" target="_blank"><button class="btn2 wa">💬 WhatsApp</button></a>';}
+function enteteTexte(){var e=DB.entreprise;
+ return [e.nom,e.slogan,[e.adresse,e.ville,e.pays].filter(Boolean).join(', '),
+  e.tel?'Tél : '+e.tel:'',e.whatsapp?'WhatsApp : '+e.whatsapp:'',
+  e.email?'E-mail : '+e.email:'',e.site,
+  [e.rccm?'RCCM : '+e.rccm:'',e.nif?'NIF : '+e.nif:''].filter(Boolean).join(' • ')
+ ].filter(Boolean).join('\n');}
+function texteFacture(v){var lignes=v.items.map(function(i){
+  return '• '+i.nom+' x'+i.qte+' = '+fmt(i.prix*i.qte);}).join('\n');
+ return enteteTexte()+'\n\n🧾 FACTURE '+v.num+'\nClient : '+clientNom(v.clientId)
+ +'\nDate : '+new Date(v.date).toLocaleString('fr-FR')
+ +'\n\n'+lignes
+ +'\n\nTotal : '+fmt(v.total)
+ +(v.remise?'\nRemise : '+v.remise+'%':'')
+ +(v.taxe?'\nTaxe : '+v.taxe+'%':'')
+ +'\nPayé : '+fmt(v.paye)+'\nReste à payer : '+fmt(resteVente(v))
+ +'\nPaiement : '+v.mode
+ +'\n\n'+(DB.entreprise.pied||'Merci de votre confiance.');}
+function texteRecu(v){return enteteTexte()+'\n\n✅ REÇU DE PAIEMENT\nFacture : '+v.num
+ +'\nClient : '+clientNom(v.clientId)
+ +'\nDate : '+new Date(v.date).toLocaleString('fr-FR')
+ +'\nMontant payé : '+fmt(v.paye)
+ +'\nReste à payer : '+fmt(resteVente(v))
+ +'\nPaiement : '+v.mode
+ +'\n\n'+(DB.entreprise.pied||'Merci de votre confiance.');}
+function texteDevis(d){var prix=d.prix||(d.qte?Math.round(d.total/d.qte):d.total);
+ return enteteTexte()+'\n\n📄 DEVIS '+d.num+'\nClient : '+clientNom(d.clientId)
+ +'\nDate : '+new Date(d.date).toLocaleDateString('fr-FR')
+ +'\n\n• '+d.nom+' x'+d.qte+' = '+fmt(d.total)
+ +'\nPrix unitaire : '+fmt(prix)
+ +'\n\nTOTAL DU DEVIS : '+fmt(d.total)
+ +'\n\n'+(DB.entreprise.pied||'Merci de votre confiance.');}
+function texteDette(clientId){var vs=DB.ventes.filter(function(v){
+  return v.clientId==clientId&&resteVente(v)>0;});
+ var total=vs.reduce(function(s,v){return s+resteVente(v);},0);
+ return 'Bonjour '+clientNom(clientId)+', ici '+DB.entreprise.nom+'.\n\n'
+ +'Petit rappel pour votre solde : '+fmt(total)+'\n'
+ +vs.map(function(v){return '• '+v.num+' : reste '+fmt(resteVente(v));}).join('\n')
+ +'\n\nMerci de passer régler ou de nous appeler'
+ +(DB.entreprise.tel?' au '+DB.entreprise.tel:'')+'.';}
+
 
 /* ===== Calculs financiers ===== */
 function inPeriod(date,periode){var d=new Date(date),now=new Date();
@@ -197,7 +236,8 @@ function vDashboard(){var rupture=DB.produits.filter(function(p){return !p.archi
   jours.push({lab:d.toLocaleDateString('fr-FR',{weekday:'short'}),t:t});if(t>max)max=t;}
  var top={};DB.ventes.forEach(function(v){v.items.forEach(function(i){top[i.nom]=(top[i.nom]||0)+i.qte;});});
  var topArr=Object.keys(top).map(function(k){return[nom=k,top[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
- el('main').innerHTML='<h2>📊 Tableau de bord</h2><div class="grid">'
+ var bienvenue=(!DB.produits.length&&!DB.ventes.length&&user.role=='admin')?'<div class="card"><h3>👋 Bienvenue dans Gestion Pro</h3>'+'<p class="small">Commence dans cet ordre :</p>'+'<div class="actions"><button class="btn2" onclick="go(\'params\')">1️⃣ Mon entreprise</button>'+'<button class="btn2" onclick="go(\'stock\')">2️⃣ Ajouter les produits</button>'+'<button class="btn2" onclick="go(\'clients\')">3️⃣ Ajouter les clients</button>'+'<button class="btn2" onclick="go(\'caisse\')">4️⃣ Vendre</button></div></div>':'';
+ el('main').innerHTML='<h2>📊 Tableau de bord</h2>'+bienvenue+'<div class="grid">'
  +kpi("💵 Chiffre d'affaires du jour",fmt(ca('jour')),'bleu')
  +kpi("📅 Chiffre d'affaires du mois",fmt(ca('mois')),'bleu')
  +kpi('✅ Encaissé (réel)',fmt(encaisse('tout')),'vert')
@@ -238,7 +278,7 @@ function gridCaisse(){var q=val('q').toLowerCase();
   return '<div class="card prod">'+(p.photo?'<img src="'+p.photo+'">':'<div class="e">'+p.emoji+'</div>')
   +'<b>'+esc(p.nom)+'</b><br><span class="bleu"><b>'+fmt(p.vente)+'</b></span><br>'
   +'<span class="badge '+(p.qte<=0?'b-rouge':p.qte<=p.seuil?'b-orange':'b-vert')+'">Stock : '+p.qte+'</span>'
-  +'<button class="btn" onclick="addCart('+p.id+')">➕ Ajouter</button></div>';}).join('')||'Aucun produit';}
+  +'<button class="btn" onclick="addCart('+p.id+')">➕ Ajouter</button></div>';}).join('')||'<div class="card empty">📦 Aucun produit pour le moment.<br>Ajoute tes produits dans <b>Stock</b>.</div>';}
 function scanner(){if(!('BarcodeDetector' in window)){alert('Scanner non disponible sur ce téléphone. Tape le code-barres dans la recherche.');return;}
  alert('Autorise la caméra, puis vise le code-barres.');
  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
@@ -274,7 +314,10 @@ function encaisser(){if(!cart.length){alert('Panier vide');return;}
   remise:num('vRemise'),taxe:num('vTaxe'),total:total,paye:paye,
   items:cart.map(function(x){return{produitId:x.id,nom:x.nom,prix:x.prix,achat:x.achat,qte:x.qte};})};
  DB.ventes.push(v);log('Vente '+v.num+' '+fmt(total));cart=[];save();
- alert('✅ Facture '+v.num+' créée\nTotal : '+fmt(total)+'\nPayé : '+fmt(paye)+'\nReste : '+fmt(total-paye));
+ var cli=DB.clients.find(function(x){return x.id==clientId;});
+ var msg='✅ Facture '+v.num+' créée\nTotal : '+fmt(total)+'\nPayé : '+fmt(paye)+'\nReste : '+fmt(total-paye);
+ if(cli&&cli.tel&&confirm(msg+'\n\nEnvoyer la facture au client sur WhatsApp ?'))partagerFacture(v.id);
+ else alert(msg);
  go('factures');}
 
 /* ===== Stock ===== */
@@ -340,12 +383,29 @@ function vDettes(){var parClient={};
  +kpi('👥 Dettes clients (on te doit)',fmt(detteClients()),'rouge')
  +kpi('🏭 Dettes fournisseurs (tu dois)',fmt(detteFourn()),'orange')+'</div>'
  +'<div class="card"><h3>👥 Clients qui doivent</h3>'
- +(Object.keys(parClient).map(function(id){return '<div class="item"><span><b>'+clientNom(+id)+'</b></span><b class="rouge">'+fmt(parClient[id])+'</b>'
-   +'<button class="btn2" onclick="payerClient('+id+')">💵 Payer</button></div>';}).join('')||'Aucune dette client')+'</div>'
+ +(Object.keys(parClient).map(function(id){var c=DB.clients.find(function(x){return x.id==id;});
+   return '<div class="item"><span><b>'+esc(clientNom(+id))+'</b>'
+   +(c&&c.tel?'<br><span class="small">'+esc(c.tel)+'</span>':'')
+   +'<div class="actions">'+boutonAppel(c?c.tel:'')
+   +(c&&c.tel?'<button class="btn2 wa" onclick="rappelerDette('+id+')">💬 Rappeler</button>':'')
+   +'<button class="btn2" onclick="payerClient('+id+')">💵 Payer</button></div></span>'
+   +'<b class="rouge">'+fmt(parClient[id])+'</b></div>';}).join('')||'<p class="small">✅ Aucune dette client</p>')+'</div>'
  +'<div class="card"><h3>🏭 Fournisseurs à payer</h3>'
  +(DB.achats.filter(function(a){return resteAchat(a)>0;}).map(function(a){
-   return '<div class="item"><span><b>'+fournNom(a.fournisseurId)+'</b><br><span class="small">'+esc(a.nom)+' • '+new Date(a.date).toLocaleDateString('fr-FR')+'</span></span>'
-   +'<b class="orange">'+fmt(resteAchat(a))+'</b><button class="btn2" onclick="payerFourn('+a.id+')">💵 Payer</button></div>';}).join('')||'Aucune dette fournisseur')+'</div>';}
+   var f=DB.fournisseurs.find(function(x){return x.id==a.fournisseurId;});
+   return '<div class="item"><span><b>'+esc(fournNom(a.fournisseurId))+'</b><br><span class="small">'+esc(a.nom)+' • '+new Date(a.date).toLocaleDateString('fr-FR')+'</span>'
+   +'<div class="actions">'+boutonAppel(f?f.tel:'')
+   +(f&&f.tel?'<button class="btn2 wa" onclick="whatsappFournisseur('+a.fournisseurId+')">💬 WhatsApp</button>':'')
+   +'<button class="btn2" onclick="payerFourn('+a.id+')">💵 Payer</button></div></span>'
+   +'<b class="orange">'+fmt(resteAchat(a))+'</b></div>';}).join('')||'<p class="small">✅ Aucune dette fournisseur</p>')+'</div>';}
+function rappelerDette(clientId){var c=DB.clients.find(function(x){return x.id==clientId;});
+ ouvrirWhatsApp(c?c.tel:'',texteDette(clientId));}
+function whatsappFournisseur(id){var f=DB.fournisseurs.find(function(x){return x.id==id;});
+ if(!f)return;
+ var dette=DB.achats.filter(function(a){return a.fournisseurId==id;})
+  .reduce(function(s,a){return s+resteAchat(a);},0);
+ ouvrirWhatsApp(f.tel,'Bonjour '+f.nom+', ici '+DB.entreprise.nom+'.\n'
+  +(dette>0?'Concernant notre solde de '+fmt(dette)+', nous vous contactons pour le règlement.':'Nous vous contactons pour une commande.'));}
 function payerClient(id){var m=+prompt('Montant reçu du client ?');if(!m)return;
  DB.ventes.filter(function(v){return v.clientId==id&&resteVente(v)>0;})
  .sort(function(a,b){return new Date(a.date)-new Date(b.date);})
@@ -359,19 +419,30 @@ function payerFourn(id){var a=DB.achats.find(function(x){return x.id==id;});
 function statut(v){return resteVente(v)<=0?'<span class="badge b-vert">Payée</span>':
  v.paye>0?'<span class="badge b-orange">Partielle</span>':'<span class="badge b-rouge">Impayée</span>';}
 function vFactures(){el('main').innerHTML='<h2>🧾 Factures et reçus</h2>'
- +DB.ventes.slice().reverse().map(function(v){
-  return '<div class="item"><span><b>'+v.num+'</b> '+statut(v)+'<br>'+clientNom(v.clientId)
-  +'<br><span class="small">'+new Date(v.date).toLocaleString('fr-FR')+' • '+v.mode+' • vendeur '+v.vendeur+'</span>'
-  +'<br>Total '+fmt(v.total)+' • Payé '+fmt(v.paye)+' • Reste <b>'+fmt(resteVente(v))+'</b></span>'
-  +'<span><button class="btn2" onclick="voirFacture('+v.id+')">👁️ PDF</button><br>'
-  +'<button class="btn2" onclick="partagerFacture('+v.id+')">💬 WhatsApp</button></span></div>';}).join('')
+ +(DB.ventes.length?DB.ventes.slice().reverse().map(function(v){
+  var c=DB.clients.find(function(x){return x.id==v.clientId;});
+  return '<div class="item"><span><b>'+v.num+'</b> '+statut(v)+'<br>'+esc(clientNom(v.clientId))
+  +'<br><span class="small">'+new Date(v.date).toLocaleString('fr-FR')+' • '+esc(v.mode)+'</span>'
+  +'<br>Total '+fmt(v.total)+' • Payé '+fmt(v.paye)+' • Reste <b>'+fmt(resteVente(v))+'</b>'
+  +'<div class="actions"><button class="btn2" onclick="voirFacture('+v.id+')">👁️ PDF</button>'
+  +'<button class="btn2 wa" onclick="partagerFacture('+v.id+')">💬 Facture</button>'
+  +(v.paye>0?'<button class="btn2 wa" onclick="partagerRecu('+v.id+')">✅ Reçu</button>':'')
+  +boutonAppel(c?c.tel:'')+'</div></span></div>';}).join('')
+  :'<div class="card empty">🧾 Aucune facture pour le moment.<br>Ta première vente se fait dans <b>Caisse</b>.</div>')
  +'<div class="card"><h3>📄 Nouveau devis / bon de commande</h3>'
  +'<select id="dClient"><option value="">Client comptant</option>'+DB.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join('')+'</select>'
  +'<select id="dProduit">'+DB.produits.filter(function(p){return !p.archive;}).map(function(p){return '<option value="'+p.id+'">'+esc(p.nom)+' — '+fmt(p.vente)+'</option>';}).join('')+'</select>'
  +'<input id="dQte" type="number" value="1" placeholder="Quantité">'
- +'<button class="btn" onclick="creerDevis()">Créer le devis</button><div>'
- +DB.devis.slice().reverse().map(function(d){return '<div class="item"><span>'+d.num+' • '+clientNom(d.clientId)+'<br>'+esc(d.nom)+' x'+d.qte+'</span><b>'+fmt(d.total)+'</b></div>';}).join('')
- +'</div></div>';}
+ +'<button class="btn" onclick="creerDevis()">Créer le devis</button>'
+ +(DB.devis.length?DB.devis.slice().reverse().map(function(d){
+   var c=DB.clients.find(function(x){return x.id==d.clientId;});
+   return '<div class="item"><span><b>'+d.num+'</b> • '+esc(clientNom(d.clientId))
+   +'<br>'+esc(d.nom)+' x'+d.qte+'<br><span class="small">'+new Date(d.date).toLocaleDateString('fr-FR')+'</span>'
+   +'<div class="actions"><button class="btn2" onclick="voirDevis('+d.id+')">👁️ PDF</button>'
+   +'<button class="btn2 wa" onclick="partagerDevis('+d.id+')">💬 Devis</button>'
+   +boutonAppel(c?c.tel:'')+'</div></span><b>'+fmt(d.total)+'</b></div>';}).join('')
+  :'<p class="small">Aucun devis pour le moment.</p>')
+ +'</div>';}
 function enteteFacture(){var e=DB.entreprise;var lignes=[];
  var adr=[e.adresse,e.ville,e.pays].filter(Boolean).join(', ');if(adr)lignes.push(adr);
  if(e.tel)lignes.push('Tél : '+e.tel);
@@ -403,14 +474,36 @@ function voirFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});
  setTimeout(function(){w.print();},500);}
 function partagerFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});
  var c=DB.clients.find(function(x){return x.id==v.clientId;});
- var e=DB.entreprise;var txt=[e.nom,e.slogan,e.tel?'Tél : '+e.tel:'',e.whatsapp?'WhatsApp : '+e.whatsapp:'',e.email?'E-mail : '+e.email:'','Facture '+v.num,'Total : '+fmt(v.total),'Payé : '+fmt(v.paye),'Reste : '+fmt(resteVente(v)),e.pied].filter(Boolean).join('\n');
- window.open('https://wa.me/'+(c?(c.tel||'').replace(/[^0-9]/g,''):'')+'?text='+encodeURIComponent(txt));}
+ ouvrirWhatsApp(c?c.tel:'',texteFacture(v));}
+function partagerRecu(id){var v=DB.ventes.find(function(x){return x.id==id;});
+ var c=DB.clients.find(function(x){return x.id==v.clientId;});
+ ouvrirWhatsApp(c?c.tel:'',texteRecu(v));}
+function devisHTML(d){var c=DB.clients.find(function(x){return x.id==d.clientId;});
+ var prix=d.prix||(d.qte?Math.round(d.total/d.qte):d.total);
+ return '<html><head><meta charset="utf-8"><title>'+d.num+'</title></head><body style="font-family:Arial;padding:30px;color:#0f1f38">'
+ +enteteFacture()
+ +'<h2>Devis '+d.num+'</h2><p><b>Client :</b> '+esc(clientNom(d.clientId))
+ +(c&&c.tel?'<br>Tél client : '+esc(c.tel):'')
+ +'<br>Date : '+new Date(d.date).toLocaleDateString('fr-FR')+'</p>'
+ +'<table border="1" cellspacing="0" cellpadding="8" width="100%" style="border-collapse:collapse"><tr style="background:#e9eff7"><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>'
+ +'<tr><td>'+esc(d.nom)+'</td><td>'+fmt(prix)+'</td><td>'+d.qte+'</td><td>'+fmt(d.total)+'</td></tr></table>'
+ +'<h3>Total du devis : '+fmt(d.total)+'</h3>'
+ +'<p style="text-align:center;margin-top:26px">'+esc(DB.entreprise.pied||'Merci de votre confiance.')+'</p>'
+ +'<p style="margin-top:48px;text-align:right">Signature / Cachet<br><br>__________________</p></body></html>';}
+function voirDevis(id){var d=DB.devis.find(function(x){return x.id==id;});
+ var w=window.open('','_blank');w.document.write(devisHTML(d));w.document.close();
+ setTimeout(function(){w.print();},500);}
+function partagerDevis(id){var d=DB.devis.find(function(x){return x.id==id;});
+ var c=DB.clients.find(function(x){return x.id==d.clientId;});
+ ouvrirWhatsApp(c?c.tel:'',texteDevis(d));}
 function creerDevis(){var p=DB.produits.find(function(x){return x.id==+val('dProduit');});
+ if(!p){alert('Ajoute d’abord un produit dans Stock');return;}
  var q=num('dQte')||1;
- DB.devis.push({id:uid(),num:'DEV-'+String(DB.devis.length+1).padStart(4,'0'),
-  clientId:val('dClient')?+val('dClient'):null,nom:p.nom,qte:q,total:p.vente*q,date:new Date().toISOString()});
- log('Devis créé');save();go('factures');}
-
+ var d={id:uid(),num:'DEV-'+String(DB.compteurDevis++).padStart(4,'0'),
+  clientId:val('dClient')?+val('dClient'):null,produitId:p.id,nom:p.nom,
+  prix:p.vente,qte:q,total:p.vente*q,date:new Date().toISOString()};
+ DB.devis.push(d);log('Devis '+d.num+' créé');save();go('factures');
+ if(confirm('✅ Devis '+d.num+' créé\nTotal : '+fmt(d.total)+'\n\nEnvoyer au client sur WhatsApp ?'))partagerDevis(d.id);}
 /* ===== Clients / Fournisseurs ===== */
 function vClients(){var c=editClient||{};
  el('main').innerHTML='<h2>👥 Clients</h2><div class="card"><h3>'+(editClient?'Modifier':'Ajouter')+' un client</h3>'
@@ -422,14 +515,17 @@ function vClients(){var c=editClient||{};
  +'<input id="q" placeholder="🔍 Chercher un client" oninput="listClients()"><div id="liste"></div>';
  listClients();}
 function listClients(){var q=val('q').toLowerCase();
- el('liste').innerHTML=DB.clients.filter(function(c){return (c.nom+' '+c.tel).toLowerCase().indexOf(q)>-1;}).map(function(c){
+ var liste=DB.clients.filter(function(c){return (c.nom+' '+c.tel).toLowerCase().indexOf(q)>-1;});
+ el('liste').innerHTML=liste.length?liste.map(function(c){
   var vs=DB.ventes.filter(function(v){return v.clientId==c.id;});
   var total=vs.reduce(function(s,v){return s+v.total;},0);
   var dette=vs.reduce(function(s,v){return s+resteVente(v);},0);
-  return '<div class="item"><span><b>'+esc(c.nom)+'</b><br><span class="small">'+esc(c.tel)+' • '+esc(c.adresse)+'</span>'
-  +'<br>Achats '+fmt(total)+' • Dette <b class="'+(dette?'rouge':'vert')+'">'+fmt(dette)+'</b></span>'
-  +'<span><a href="https://wa.me/'+(c.tel||'').replace(/[^0-9]/g,'')+'" target="_blank"><button class="btn2">💬</button></a> '
-  +'<button class="btn2" onclick="editC('+c.id+')">✏️</button></span></div>';}).join('');}
+  var txt=dette>0?texteDette(c.id):'Bonjour '+c.nom+', ici '+DB.entreprise.nom+'.';
+  return '<div class="item"><span><b>'+esc(c.nom)+'</b><br><span class="small">'+esc(c.tel)+(c.adresse?' • '+esc(c.adresse):'')+'</span>'
+  +'<br>Achats '+fmt(total)+' • Dette <b class="'+(dette?'rouge':'vert')+'">'+fmt(dette)+'</b>'
+  +'<div class="actions">'+boutonsContact(c.tel,txt)
+  +'<button class="btn2" onclick="editC('+c.id+')">✏️ Modifier</button></div></span></div>';}).join('')
+ :'<div class="card empty">👥 Aucun client pour le moment.<br>Ajoute ton premier client ci-dessus, avec son numéro pour l’appeler et lui écrire sur WhatsApp.</div>';}
 function editC(id){editClient=DB.clients.find(function(c){return c.id==id;});go('clients');}
 function saveClient(){if(!val('cNom')){alert('Nom obligatoire');return;}
  var d={nom:val('cNom'),tel:val('cTel'),adresse:val('cAdr'),email:val('cEmail')};
@@ -445,9 +541,12 @@ function vFourn(){var f=editFourn||{};
  +DB.fournisseurs.map(function(x){
   var ach=DB.achats.filter(function(a){return a.fournisseurId==x.id;});
   var dette=ach.reduce(function(s,a){return s+resteAchat(a);},0);
-  return '<div class="item"><span><b>'+esc(x.nom)+'</b><br><span class="small">'+esc(x.tel)+' • '+esc(x.adresse)+'</span>'
-  +'<br>Commandes : '+ach.length+' • Dette <b class="orange">'+fmt(dette)+'</b></span>'
-  +'<button class="btn2" onclick="editF('+x.id+')">✏️</button></div>';}).join('')
+  return '<div class="item"><span><b>'+esc(x.nom)+'</b><br><span class="small">'+esc(x.tel)+(x.adresse?' • '+esc(x.adresse):'')+'</span>'
+  +'<br>Commandes : '+ach.length+' • Dette <b class="orange">'+fmt(dette)+'</b>'
+  +'<div class="actions">'+boutonAppel(x.tel)
+  +(x.tel?'<button class="btn2 wa" onclick="whatsappFournisseur('+x.id+')">💬 WhatsApp</button>':'')
+  +'<button class="btn2" onclick="editF('+x.id+')">✏️ Modifier</button></div></span></div>';}).join('')
+ +(!DB.fournisseurs.length?'<div class="card empty">🏭 Aucun fournisseur pour le moment.</div>':'')
  +'<p class="small">Les commandes et livraisons se font dans Stock → Approvisionnement.</p>';}
 function editF(id){editFourn=DB.fournisseurs.find(function(f){return f.id==id;});go('fournisseurs');}
 function saveFourn(){if(!val('fNom')){alert('Nom obligatoire');return;}
@@ -548,7 +647,10 @@ function vParams(){var e=DB.entreprise;
  +'<p class="small">Les données sont enregistrées sur l’appareil (mode hors connexion). Exporte régulièrement une sauvegarde.</p>'
  +'<button class="btn" onclick="backup()">📥 Télécharger la sauvegarde</button>'
  +'<label>Restaurer une sauvegarde</label><input type="file" accept=".json" onchange="restore(this)">'
- +'<button class="danger" style="width:100%" onclick="resetDB()">🗑️ Réinitialiser les données démo</button></div>';
+ +'<h3>🧹 Application propre</h3>'
+ +'<p class="small">Supprime les anciens produits, clients, factures et comptes démo. Tes vraies données restent.</p>'
+ +'<button class="btn2" style="width:100%;margin:6px 0" onclick="nettoyerDemo()">🧹 Supprimer les données démo</button>'
+ +'<button class="danger" style="width:100%" onclick="resetDB()">🗑️ Tout effacer et recommencer à zéro</button></div>';
  apercuEntreprise();}
 function saveParams(){
  if(!val('eNom')){alert('Saisis le nom de l’entreprise');el('eNom').focus();return;}
@@ -566,7 +668,32 @@ function backup(){download('gestion-pro-sauvegarde.json',JSON.stringify(DB,null,
 function restore(input){var f=input.files[0];if(!f)return;var r=new FileReader();
  r.onload=function(){try{DB=JSON.parse(r.result);save();alert('✅ Sauvegarde restaurée');start();}
   catch(e){alert('Fichier invalide');}};r.readAsText(f);}
-function resetDB(){if(confirm('Tout effacer et remettre la démo ?')){DB=seed();save();start();}}
+function nettoyerDemo(){
+ if(!confirm('Supprimer les données démo ?\n\nProduits, clients, fournisseurs, factures et comptes démo seront supprimés.\nTes vraies données restent.\n\nFais d’abord une sauvegarde si tu as un doute.'))return;
+ var prodDemo=[11,12,13,14,15,16],cliDemo=[21,22],fournDemo=[31,32];
+ var venteDemo=[41,42,43],achatDemo=[51],depDemo=[61,62],userDemo=[2,3,4];
+ DB.produits=DB.produits.filter(function(x){return prodDemo.indexOf(x.id)<0;});
+ DB.clients=DB.clients.filter(function(x){return cliDemo.indexOf(x.id)<0;});
+ DB.fournisseurs=DB.fournisseurs.filter(function(x){return fournDemo.indexOf(x.id)<0;});
+ DB.ventes=DB.ventes.filter(function(x){return venteDemo.indexOf(x.id)<0;});
+ DB.achats=DB.achats.filter(function(x){return achatDemo.indexOf(x.id)<0;});
+ DB.depenses=DB.depenses.filter(function(x){return depDemo.indexOf(x.id)<0;});
+ DB.users=DB.users.filter(function(x){return userDemo.indexOf(x.id)<0;});
+ if(!DB.users.length)DB.users=[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}];
+ if(DB.entreprise.nom=='Ma Boutique')DB.entreprise.nom='Mon entreprise';
+ if(DB.entreprise.adresse=='Bamako, Mali'){DB.entreprise.adresse='';DB.entreprise.ville='Bamako';DB.entreprise.pays='Mali';}
+ if(!DB.ventes.length)DB.compteurFacture=1;
+ if(!DB.devis.length)DB.compteurDevis=1;
+ log('Données démo supprimées');save();
+ el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
+ alert('✅ Application nettoyée.\nIl ne reste que tes vraies données.');
+ go('params');}
+function resetDB(){
+ if(!confirm('TOUT effacer ?\n\nEntreprise, produits, clients, fournisseurs, factures, devis, dettes et dépenses seront supprimés.\n\nFais d’abord une sauvegarde.'))return;
+ if(!confirm('Tu es sûr ? Cette action ne peut pas être annulée.'))return;
+ DB=seed();user=DB.users[0];cart=[];editProduit=null;editClient=null;editFourn=null;
+ sessionStorage.setItem('gp_user',user.id);save();start();
+ alert('✅ Application propre.\nCommence par Paramètres → Mon entreprise.');}
 
 save();
 var savedId=sessionStorage.getItem('gp_user');
