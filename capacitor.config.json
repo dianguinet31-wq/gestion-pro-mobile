@@ -1,0 +1,17 @@
+{
+  "appId": "com.gestionpro.app",
+  "appName": "Gestion Pro",
+  "webDir": "www",
+  "backgroundColor": "#071a33",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#071a33",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#071a33"
+    }
+  }
+}

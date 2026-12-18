@@ -1,0 +1,35 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Installer les dependances
+        run: npm install
+      - name: Generer icone et ecran de demarrage
+        run: |
+          pip install pillow
+          python scripts/make_assets.py
+      - name: Creer le projet Android natif
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx capacitor-assets generate --android
+          npx cap sync android
+      - name: Fabriquer l APK
+        run: cd android && ./gradlew assembleDebug
+      - name: Publier l APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gestion-pro-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
