@@ -8,7 +8,7 @@
 body{margin:0;background:#e9eff7;color:#0f1f38;padding-bottom:92px}
 header{background:linear-gradient(135deg,#04101f,#071a33 45%,#0b5ed7);color:#fff;padding:18px 16px 22px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:20;box-shadow:0 10px 30px #071a3340}
 header .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:23px;font-weight:900;letter-spacing:.2px}.sub{opacity:.85;font-size:13px;margin-top:2px}
+.logo{font-size:23px;font-weight:900;letter-spacing:.2px;display:flex;align-items:center;gap:10px}.logo img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:12px;padding:3px;flex:0 0 auto}.logoPreview{background:#eef4ff;border:2px dashed #b9cdea;border-radius:16px;padding:14px;text-align:center;margin:6px 0}.logoPreview img{max-width:180px;max-height:110px;object-fit:contain}.scanOverlay{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;color:#fff}.scanTop{display:flex;justify-content:space-between;align-items:center;padding:16px;background:#071a33}.scanOverlay video{flex:1;width:100%;min-height:0;object-fit:cover;background:#000}#scanReader{flex:1;min-height:0;background:#000}#scanReader video{width:100%!important;height:100%!important;object-fit:cover}.scanBas{padding:14px;background:#071a33;text-align:center}.scanBas button{margin:4px}.sub{opacity:.85;font-size:13px;margin-top:2px}
 .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0b5ed7);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;border:2px solid #ffffff66}
 main{padding:16px 14px;max-width:980px;margin:auto;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -67,7 +67,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;borde
 </div></div>
 
 <div id="app" class="hide">
-<header><div class="row"><div><div class="logo" id="entNom">🏢 Gestion Pro</div>
+<header><div class="row"><div><div class="logo" id="entNom"><span>Gestion Pro</span></div>
 <div class="sub" id="userInfo"></div></div>
 <div style="display:flex;gap:8px;align-items:center"><div class="avatar" id="avatar">G</div>
 <button class="btn2" onclick="logout()">Sortir</button></div></div></header>
@@ -87,7 +87,7 @@ var KEY='gestionpro_db_v1';
 function uid(){return Date.now()+Math.floor(Math.random()*9999);}
 function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.toISOString();}
 function seed(){return {
- entreprise:{nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},
+ entreprise:{nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'',logoImg:'',pied:'Merci de votre confiance.'},
  users:[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}],
  produits:[],clients:[],fournisseurs:[],ventes:[],achats:[],depenses:[],
  mouvements:[],devis:[],journal:[],
@@ -95,12 +95,13 @@ function seed(){return {
 };}
 var DB;
 try{DB=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){DB=seed();}
-DB.entreprise=Object.assign({nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},DB.entreprise||{});
+DB.entreprise=Object.assign({nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'',logoImg:'',pied:'Merci de votre confiance.'},DB.entreprise||{});
 ['users','produits','clients','fournisseurs','ventes','achats','depenses','mouvements','devis','journal'].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[];});
 if(!DB.users.length)DB.users=[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}];
 if(!DB.compteurFacture)DB.compteurFacture=DB.ventes.length+1;
 if(!DB.compteurDevis)DB.compteurDevis=DB.devis.length+1;
-var user=null,page='dashboard',cart=[],editProduit=null,editClient=null,editFourn=null;
+var user=null,page='dashboard',cart=[],editProduit=null,editClient=null,editFourn=null,logoTemp='';
+if(!DB.entreprise.logoImg&&DB.entreprise.logo&&String(DB.entreprise.logo).indexOf('data:image')==0)DB.entreprise.logoImg=DB.entreprise.logo;
 function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
 function fmt(n){return Math.round(+n||0).toLocaleString('fr-FR')+' '+DB.entreprise.devise;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
@@ -194,12 +195,27 @@ var DROITS={admin:'all',gestionnaire:['dashboard','caisse','stock','dettes','fac
  caissier:['dashboard','caisse','factures','clients','alertes'],
  vendeur:['dashboard','caisse','stock','clients']};
 function peut(p){return p=='plus'||DROITS[user.role]=='all'||DROITS[user.role].indexOf(p)>-1;}
+
+function afficherLogoHeader(){var e=DB.entreprise;el('entNom').innerHTML=(e.logoImg?'<img src="'+e.logoImg+'" alt="Logo">':'')+'<span>'+esc(e.nom)+'</span>';}
+function importerLogo(input){var f=input.files&&input.files[0];if(!f)return;
+ if(f.type.indexOf('image/')!==0){alert('Choisis une image pour le logo');return;}
+ var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){
+  var max=512,scale=Math.min(1,max/Math.max(img.width,img.height));
+  var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  logoTemp=cv.toDataURL(f.type=='image/png'?'image/png':'image/jpeg',0.9);
+  var box=el('logoApercu');if(box)box.innerHTML='<img src="'+logoTemp+'">';
+  apercuEntreprise();alert('✅ Logo importé. Touche maintenant Enregistrer mon entreprise.');
+ };img.onerror=function(){alert('Image du logo illisible');};img.src=r.result;};r.readAsDataURL(f);}
+function supprimerLogo(){logoTemp='';var f=el('eLogoFile');if(f)f.value='';
+ var box=el('logoApercu');if(box)box.innerHTML='<span class="small">Aucun logo importé</span>';apercuEntreprise();}
+
 function login(){var u=DB.users.find(function(x){return x.login==val('li')&&x.pass==val('lp');});
  if(!u){alert('Identifiant ou mot de passe incorrect');return;}
  user=u;sessionStorage.setItem('gp_user',u.id);log('Connexion');save();start();}
 function logout(){sessionStorage.removeItem('gp_user');location.reload();}
 function start(){el('login').classList.add('hide');el('app').classList.remove('hide');
- el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
+ afficherLogoHeader();
  el('userInfo').textContent=user.nom+' • '+user.role;el('avatar').textContent=user.nom.charAt(0).toUpperCase();go('dashboard');}
 function go(p){if(!peut(p)){alert('Accès non autorisé pour ton rôle');return;}
  page=p;var nb=alertes().length;
@@ -256,7 +272,7 @@ function vDashboard(){var rupture=DB.produits.filter(function(p){return !p.archi
 /* ===== Caisse POS ===== */
 function vCaisse(){el('main').innerHTML='<h2>🛒 Caisse</h2>'
  +'<div class="flex"><input id="q" placeholder="🔍 Nom, référence ou code-barres" oninput="gridCaisse()">'
- +'<button class="btn2" style="flex:0 0 110px" onclick="scanner()">📷 Scanner</button></div>'
+ +'<button class="btn2" style="flex:0 0 110px" onclick="scanner(\'caisse\')">📷 Scanner</button></div>'
  +'<div id="grille" class="grid"></div><div class="card"><h3>Panier</h3><div id="pan"></div>'
  +'<label>Client</label><select id="vClient"><option value="">Client comptant</option>'
  +DB.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join('')+'</select>'
@@ -274,52 +290,56 @@ function gridCaisse(){var q=val('q').toLowerCase();
   +'<b>'+esc(p.nom)+'</b><br><span class="bleu"><b>'+fmt(p.vente)+'</b></span><br>'
   +'<span class="badge '+(p.qte<=0?'b-rouge':p.qte<=p.seuil?'b-orange':'b-vert')+'">Stock : '+p.qte+'</span>'
   +'<button class="btn" onclick="addCart('+p.id+')">➕ Ajouter</button></div>';}).join('')||'<div class="card empty">📦 Aucun produit pour le moment.<br>Ajoute tes produits dans <b>Stock</b>.</div>';}
-function scanner(){if(!('BarcodeDetector' in window)){alert('Scanner non disponible sur ce téléphone. Tape le code-barres dans la recherche.');return;}
- alert('Autorise la caméra, puis vise le code-barres.');
- navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
-  var v=document.createElement('video');v.srcObject=stream;v.play();
-  var det=new BarcodeDetector();var iv=setInterval(function(){det.detect(v).then(function(codes){
-   if(codes.length){clearInterval(iv);stream.getTracks().forEach(function(t){t.stop();});
-    el('q').value=codes[0].rawValue;gridCaisse();}});},500);
- }).catch(function(){alert('Caméra refusée');});}
-function addCart(id){var p=DB.produits.find(function(x){return x.id==id;});
- if(p.qte<=0){alert('Rupture de stock');return;}
- var l=cart.find(function(x){return x.id==id;});
- if(l){if(l.qte>=p.qte){alert('Stock insuffisant');return;}l.qte++;}
- else cart.push({id:p.id,nom:p.nom,prix:p.vente,achat:p.achat,qte:1});
- panier();}
-function chCart(id,d){var l=cart.find(function(x){return x.id==id;});if(!l)return;
- l.qte+=d;if(l.qte<=0)cart=cart.filter(function(x){return x.id!=id;});panier();}
-function totalCart(){var brut=cart.reduce(function(s,x){return s+x.prix*x.qte;},0);
- return Math.round(brut*(1-num('vRemise')/100)*(1+num('vTaxe')/100));}
-function panier(){if(!el('pan'))return;
- el('pan').innerHTML=cart.map(function(x){return '<div class="item"><span><b>'+esc(x.nom)+'</b><br>'+fmt(x.prix)+' x '+x.qte+'</span>'
- +'<span><button class="btn2" onclick="chCart('+x.id+',-1)">➖</button> <button class="btn2" onclick="chCart('+x.id+',1)">➕</button></span>'
- +'<b>'+fmt(x.prix*x.qte)+'</b></div>';}).join('')||'Panier vide';
- el('vTotal').textContent=fmt(totalCart());}
-function encaisser(){if(!cart.length){alert('Panier vide');return;}
- var total=totalCart(),mode=val('vMode'),clientId=val('vClient')?+val('vClient'):null;
- var paye=val('vPaye')===''? (mode=='Crédit'?0:total) : num('vPaye');
- if(paye>total)paye=total;
- if(total-paye>0&&!clientId){alert('Choisis un client pour enregistrer la dette');return;}
- cart.forEach(function(x){var p=DB.produits.find(function(y){return y.id==x.id;});
-  p.qte-=x.qte;DB.mouvements.unshift({date:new Date().toISOString(),produit:p.nom,type:'Vente',qte:-x.qte});});
- var v={id:uid(),num:'FAC-'+String(DB.compteurFacture++).padStart(4,'0'),
-  date:new Date().toISOString(),clientId:clientId,vendeur:user.login,mode:mode,
-  remise:num('vRemise'),taxe:num('vTaxe'),total:total,paye:paye,
-  items:cart.map(function(x){return{produitId:x.id,nom:x.nom,prix:x.prix,achat:x.achat,qte:x.qte};})};
- DB.ventes.push(v);log('Vente '+v.num+' '+fmt(total));cart=[];save();
- var cli=DB.clients.find(function(x){return x.id==clientId;});
- var msg='✅ Facture '+v.num+' créée\nTotal : '+fmt(total)+'\nPayé : '+fmt(paye)+'\nReste : '+fmt(total-paye);
- if(cli&&cli.tel&&confirm(msg+'\n\nEnvoyer la facture au client sur WhatsApp ?'))partagerFacture(v.id);
- else alert(msg);
- go('factures');}
+var scanStream=null,scanInterval=null,scanHtml5=null,scanCible='caisse',scanFait=false;
+function fermerScanner(){if(scanInterval){clearInterval(scanInterval);scanInterval=null;}
+ if(scanStream){scanStream.getTracks().forEach(function(x){x.stop();});scanStream=null;}
+ if(scanHtml5){var h=scanHtml5;scanHtml5=null;try{h.stop().catch(function(){});}catch(e){}}
+ var o=el('scanOverlay');if(o)o.remove();}
+function codeScanne(code){code=String(code||'').trim();if(!code||scanFait)return;scanFait=true;
+ if(navigator.vibrate)navigator.vibrate(120);fermerScanner();
+ if(scanCible=='stock'){var c=el('pCode');if(c)c.value=code;alert('✅ Code-barres scanné : '+code);return;}
+ var p=DB.produits.find(function(x){return !x.archive&&(x.code==code||x.ref==code);});
+ if(p){addCart(p.id);alert('✅ '+p.nom+' ajouté au panier');}
+ else{var q=el('q');if(q)q.value=code;gridCaisse();alert('Code scanné : '+code+'\nProduit introuvable dans le stock. Vérifie son code-barres dans Stock.');}}
+function saisieManuelleCode(){var code=prompt('Tape le code-barres du produit');if(code)codeScanne(code);}
+function scanner(cible){scanCible=cible||'caisse';scanFait=false;fermerScanner();
+ var o=document.createElement('div');o.id='scanOverlay';o.className='scanOverlay';
+ o.innerHTML='<div class="scanTop"><b>📷 Scanner le code-barres</b><button class="btn2" onclick="fermerScanner()">✕ Fermer</button></div>'
+ +'<div id="scanReader" style="display:none"></div><video id="scanVideo" playsinline muted autoplay></video>'
+ +'<div class="scanBas"><div id="scanMsg">Autorise la caméra, puis vise le code-barres.</div>'
+ +'<button class="btn2" onclick="saisieManuelleCode()">⌨️ Taper le code à la main</button></div>';
+ document.body.appendChild(o);
+ function echec(msg){var m=el('scanMsg');if(m)m.textContent=msg;}
+ if('BarcodeDetector' in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+   scanStream=stream;var v=el('scanVideo');if(!v){fermerScanner();return;}v.srcObject=stream;v.play();
+   var det=new BarcodeDetector();scanInterval=setInterval(function(){
+    det.detect(v).then(function(codes){if(codes.length)codeScanne(codes[0].rawValue);}).catch(function(){});
+   },400);
+  }).catch(function(){echec('Caméra refusée. Autorise la caméra dans le navigateur, ou tape le code à la main.');});
+  return;
+ }
+ /* iPhone / Safari : pas de BarcodeDetector, on charge le lecteur de codes */
+ echec('Ouverture de la caméra…');
+ function demarrerHtml5(){var v=el('scanVideo');if(v)v.style.display='none';
+  var rd=el('scanReader');if(rd)rd.style.display='block';
+  try{scanHtml5=new Html5Qrcode('scanReader');
+   scanHtml5.start({facingMode:'environment'},{fps:10,qrbox:{width:270,height:170}},
+    function(code){codeScanne(code);},function(){}).then(function(){
+     echec('Vise le code-barres du produit.');
+    }).catch(function(){echec('Caméra refusée. Autorise la caméra dans le navigateur, ou tape le code à la main.');});
+  }catch(e){echec('Scanner impossible sur ce téléphone. Tape le code à la main.');}}
+ if(window.Html5Qrcode){demarrerHtml5();return;}
+ var s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+ s.onload=demarrerHtml5;
+ s.onerror=function(){echec('Scanner impossible sans connexion la première fois. Connecte-toi à Internet une fois, ou tape le code à la main.');};
+ document.head.appendChild(s);}
 
 /* ===== Stock ===== */
 function vStock(){var p=editProduit||{};
  el('main').innerHTML='<h2>📦 Stock</h2><div class="card"><h3>'+(editProduit?'Modifier':'Ajouter')+' un produit</h3>'
  +'<input id="pNom" placeholder="Nom" value="'+esc(p.nom||'')+'">'
- +'<div class="flex"><input id="pRef" placeholder="Référence" value="'+esc(p.ref||'')+'"><input id="pCode" placeholder="Code-barres" value="'+esc(p.code||'')+'"></div>'
+  +'<div class="flex"><input id="pRef" placeholder="Référence" value="'+esc(p.ref||'')+'"><input id="pCode" placeholder="Code-barres" value="'+esc(p.code||'')+'"><button type="button" class="btn2" style="flex:0 0 58px" onclick="scanner(\'stock\')">📷</button></div>'
  +'<div class="flex"><input id="pCat" placeholder="Catégorie" value="'+esc(p.cat||'')+'"><input id="pFourn" placeholder="Fournisseur" value="'+esc(p.fourn||'')+'"></div>'
  +'<div class="flex"><input id="pAchat" type="number" placeholder="Prix achat" value="'+(p.achat||'')+'"><input id="pVente" type="number" placeholder="Prix vente" value="'+(p.vente||'')+'"></div>'
  +'<div class="flex"><input id="pQte" type="number" placeholder="Quantité" value="'+(p.qte!=null?p.qte:'')+'"><input id="pSeuil" type="number" placeholder="Seuil minimum" value="'+(p.seuil!=null?p.seuil:5)+'"></div>'
@@ -419,9 +439,9 @@ function vFactures(){el('main').innerHTML='<h2>🧾 Factures et reçus</h2>'
   return '<div class="item"><span><b>'+v.num+'</b> '+statut(v)+'<br>'+esc(clientNom(v.clientId))
   +'<br><span class="small">'+new Date(v.date).toLocaleString('fr-FR')+' • '+esc(v.mode)+'</span>'
   +'<br>Total '+fmt(v.total)+' • Payé '+fmt(v.paye)+' • Reste <b>'+fmt(resteVente(v))+'</b>'
-  +'<div class="actions"><button class="btn2" onclick="voirFacture('+v.id+')">👁️ PDF</button>'
+  +'<div class="actions"><button class="btn2" onclick="voirFacture('+v.id+')">🖨️ Imprimer</button>'
   +'<button class="btn2 wa" onclick="partagerFacture('+v.id+')">💬 Facture</button>'
-  +(v.paye>0?'<button class="btn2 wa" onclick="partagerRecu('+v.id+')">✅ Reçu</button>':'')
+  +(v.paye>0?'<button class="btn2" onclick="voirRecu('+v.id+')">🖨️ Reçu</button><button class="btn2 wa" onclick="partagerRecu('+v.id+')">✅ Reçu WhatsApp</button>':'')
   +boutonAppel(c?c.tel:'')+'</div></span></div>';}).join('')
   :'<div class="card empty">🧾 Aucune facture pour le moment.<br>Ta première vente se fait dans <b>Caisse</b>.</div>')
  +'<div class="card"><h3>📄 Nouveau devis / bon de commande</h3>'
@@ -433,11 +453,88 @@ function vFactures(){el('main').innerHTML='<h2>🧾 Factures et reçus</h2>'
    var c=DB.clients.find(function(x){return x.id==d.clientId;});
    return '<div class="item"><span><b>'+d.num+'</b> • '+esc(clientNom(d.clientId))
    +'<br>'+esc(d.nom)+' x'+d.qte+'<br><span class="small">'+new Date(d.date).toLocaleDateString('fr-FR')+'</span>'
-   +'<div class="actions"><button class="btn2" onclick="voirDevis('+d.id+')">👁️ PDF</button>'
+   +'<div class="actions"><button class="btn2" onclick="voirDevis('+d.id+')">🖨️ Imprimer</button>'
    +'<button class="btn2 wa" onclick="partagerDevis('+d.id+')">💬 Devis</button>'
    +boutonAppel(c?c.tel:'')+'</div></span><b>'+fmt(d.total)+'</b></div>';}).join('')
   :'<p class="small">Aucun devis pour le moment.</p>')
  +'</div>';}
+function nombreEnLettres(n){n=Math.round(Math.abs(+n||0));if(n==0)return 'zéro';
+ var u=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+ var d=['','','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+ function deux(x){if(x<20)return u[x];var q=Math.floor(x/10),r=x%10;
+  if(q==7||q==9){var reste=10+r;return d[q]+((q==7&&reste==11)?' et ':'-')+u[reste];}
+  if(r==0)return d[q]+(q==8?'s':'');
+  if(r==1&&q!=8)return d[q]+' et un';
+  return d[q]+'-'+u[r];}
+ function trois(x){var c=Math.floor(x/100),r=x%100,s='';
+  if(c>0)s=(c>1?u[c]+' ':'')+'cent'+(c>1&&r==0?'s':'');
+  if(r>0)s+=(s?' ':'')+deux(r);return s;}
+ var parts=[],millions=Math.floor(n/1000000),mille=Math.floor(n%1000000/1000),reste=n%1000;
+ if(millions>0)parts.push(millions==1?'un million':trois(millions)+' millions');
+ if(mille>0)parts.push(mille==1?'mille':trois(mille)+' mille');
+ if(reste>0)parts.push(trois(reste));
+ return parts.join(' ');}
+function docImprimable(titre,numero,dateTxt,client,clientInfos,infos,lignes,totaux,montant,phrase){
+ var e=DB.entreprise;
+ var adr=[e.adresse,e.ville,e.pays].filter(Boolean).join(', ');
+ var legal=[e.rccm?'RCCM : '+e.rccm:'',e.nif?'NIF : '+e.nif:''].filter(Boolean).join(' • ');
+ var coord=[adr,e.tel?'Tél : '+e.tel:'',e.whatsapp?'WhatsApp : '+e.whatsapp:'',
+  e.email?'E-mail : '+e.email:'',e.site,legal].filter(Boolean);
+ var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#e9eff7;font-family:Arial,Helvetica,sans-serif;color:#0f1f38}'
+ +'.barre{position:sticky;top:0;background:#071a33;color:#fff;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}'
+ +'.barre button{border:0;border-radius:12px;padding:13px 18px;font-weight:bold;font-size:16px;background:#22c55e;color:#fff;cursor:pointer}'
+ +'.barre button.fermer{background:#fff;color:#071a33}.barre span{font-size:13px}'
+ +'.page{background:#fff;max-width:820px;margin:18px auto;padding:34px;box-shadow:0 8px 30px #0003}'
+ +'.haut{display:flex;justify-content:space-between;gap:24px;border-bottom:4px solid #0b5ed7;padding-bottom:18px}'
+ +'.ent{display:flex;gap:16px;align-items:flex-start}.ent img{max-width:130px;max-height:95px;object-fit:contain}'
+ +'.ent h1{margin:0;font-size:27px;color:#071a33}.slogan{color:#0b5ed7;font-weight:bold;margin:4px 0}.coord{font-size:13px;line-height:1.55;color:#334155}'
+ +'.doc{text-align:right;min-width:170px}.doc .titre{font-size:30px;font-weight:900;color:#0b5ed7;letter-spacing:1px}'
+ +'.doc .num{font-size:17px;font-weight:bold;margin-top:6px}.doc .date{font-size:13px;color:#475569;margin-top:4px}'
+ +'.blocs{display:flex;gap:18px;margin:22px 0}.bloc{flex:1;border:1.5px solid #dbe5f2;border-radius:14px;padding:14px}'
+ +'.bloc h3{margin:0 0 8px;color:#0b5ed7;font-size:14px;text-transform:uppercase}.bloc div{line-height:1.6;font-size:14px}'
+ +'table.lignes{width:100%;border-collapse:collapse;font-size:14px}table.lignes th{background:#071a33;color:#fff;padding:11px 9px;text-align:left}'
+ +'table.lignes td{padding:11px 9px;border-bottom:1px solid #dbe5f2}table.lignes tr:nth-child(even) td{background:#f4f8ff}'
+ +'.droite{text-align:right!important}.centre{text-align:center!important}'
+ +'.totaux{margin:18px 0 0 auto;width:min(360px,100%);border-collapse:collapse;font-size:15px}'
+ +'.totaux td{padding:9px;border-bottom:1px solid #dbe5f2}.totaux .grand td{background:#0b5ed7;color:#fff;font-size:19px;font-weight:900}'
+ +'.totaux .reste td{color:#b91c1c;font-weight:900}'
+ +'.lettres{margin-top:20px;background:#eef4ff;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}'
+ +'.signatures{display:flex;gap:30px;margin-top:52px}.signatures div{flex:1;text-align:center;font-size:14px}'
+ +'.signatures .ligne{border-top:1.5px solid #0f1f38;margin-top:58px;padding-top:7px}'
+ +'.pied{text-align:center;margin-top:34px;padding-top:14px;border-top:1.5px solid #dbe5f2;color:#475569;font-size:13px;line-height:1.6}'
+ +'@media(max-width:640px){.page{padding:20px 15px;margin:0}.haut,.blocs{flex-direction:column}.doc{text-align:left}table.lignes{font-size:12px}table.lignes td,table.lignes th{padding:8px 5px}}'
+ +'@media print{body{background:#fff}.barre{display:none}.page{box-shadow:none;margin:0;padding:0;max-width:none}}';
+ return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+ +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(titre)+' '+esc(numero)+'</title><style>'+css+'</style></head><body>'
+ +'<div class="barre"><button onclick="window.print()">🖨️ Imprimer / PDF</button>'
+ +'<button class="fermer" onclick="window.close()">Fermer</button>'
+ +'<span>Sur téléphone : touche Imprimer, puis Partager pour enregistrer en PDF.</span></div>'
+ +'<div class="page"><div class="haut"><div class="ent">'
+ +(e.logoImg?'<img src="'+e.logoImg+'" alt="Logo">':'')
+ +'<div><h1>'+esc(e.nom)+'</h1>'
+ +(e.slogan?'<div class="slogan">'+esc(e.slogan)+'</div>':'')
+ +'<div class="coord">'+coord.map(function(x){return esc(x);}).join('<br>')+'</div></div></div>'
+ +'<div class="doc"><div class="titre">'+esc(titre)+'</div><div class="num">N° '+esc(numero)+'</div>'
+ +'<div class="date">Date : '+esc(dateTxt)+'</div></div></div>'
+ +'<div class="blocs"><div class="bloc"><h3>Client</h3><div><b>'+esc(client)+'</b>'
+ +(clientInfos.length?'<br>'+clientInfos.map(function(x){return esc(x);}).join('<br>'):'')+'</div></div>'
+ +'<div class="bloc"><h3>Informations</h3><div>'
+ +infos.map(function(x){return '<b>'+esc(x[0])+' :</b> '+esc(x[1]);}).join('<br>')+'</div></div></div>'
+ +'<table class="lignes"><tr><th class="centre">N°</th><th>Désignation</th><th class="droite">Prix unitaire</th><th class="centre">Qté</th><th class="droite">Montant</th></tr>'
+ +lignes+'</table>'
+ +'<table class="totaux">'+totaux+'</table>'
+ +'<div class="lettres">'+esc(phrase)+' <b>'+esc(nombreEnLettres(montant))+' '+esc(e.devise||'FCFA')+'</b>.</div>'
+ +'<div class="signatures"><div>Le client<div class="ligne">Signature</div></div>'
+ +'<div>Pour l’entreprise<div class="ligne">Signature / Cachet</div></div></div>'
+ +'<div class="pied">'+esc(e.pied||'Merci de votre confiance.')
+ +(legal?'<br>'+esc(legal):'')+'</div>'
+ +'</div></body></html>';}
+function ouvrirDoc(html){var w=window.open('','_blank');
+ if(!w){alert('Le téléphone a bloqué l’ouverture du document. Autorise les fenêtres, puis réessaie.');return;}
+ w.document.open();w.document.write(html);w.document.close();}
+function ligneDoc(i,nom,prix,qte){return '<tr><td class="centre">'+i+'</td><td><b>'+esc(nom)+'</b></td>'
+ +'<td class="droite">'+fmt(prix)+'</td><td class="centre">'+qte+'</td><td class="droite"><b>'+fmt(prix*qte)+'</b></td></tr>';}
+function totalDoc(libelle,montant,classe){return '<tr'+(classe?' class="'+classe+'"':'')+'><td>'+esc(libelle)+'</td><td class="droite">'+fmt(montant)+'</td></tr>';}
 function enteteFacture(){var e=DB.entreprise;var lignes=[];
  var adr=[e.adresse,e.ville,e.pays].filter(Boolean).join(', ');if(adr)lignes.push(adr);
  if(e.tel)lignes.push('Tél : '+e.tel);
@@ -447,26 +544,39 @@ function enteteFacture(){var e=DB.entreprise;var lignes=[];
  var legal=[e.rccm?'RCCM : '+e.rccm:'',e.nif?'NIF : '+e.nif:''].filter(Boolean).join(' • ');
  if(legal)lignes.push(legal);
  return '<div style="text-align:center;border-bottom:3px solid #0b5ed7;padding-bottom:14px;margin-bottom:18px">'
- +'<div style="font-size:36px">'+esc(e.logo||'🏢')+'</div>'
+ +(e.logoImg?'<div><img src="'+e.logoImg+'" style="max-width:190px;max-height:105px;object-fit:contain"></div>':'')
  +'<h1 style="margin:4px 0;color:#071a33">'+esc(e.nom)+'</h1>'
  +(e.slogan?'<div style="color:#0b5ed7;font-weight:bold;margin-bottom:6px">'+esc(e.slogan)+'</div>':'')
  +lignes.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>';}
 function factureHTML(v){var c=DB.clients.find(function(x){return x.id==v.clientId;});
- return '<html><head><meta charset="utf-8"><title>'+v.num+'</title></head><body style="font-family:Arial;padding:30px;color:#0f1f38">'
- +enteteFacture()
- +'<h2>Facture '+v.num+'</h2><p><b>Client :</b> '+esc(clientNom(v.clientId))
- +(c&&c.tel?'<br>Tél client : '+esc(c.tel):'')
- +(c&&c.adresse?'<br>Adresse client : '+esc(c.adresse):'')
- +'<br>Date : '+new Date(v.date).toLocaleString('fr-FR')+'<br>Paiement : '+esc(v.mode)+'</p>'
- +'<table border="1" cellspacing="0" cellpadding="8" width="100%" style="border-collapse:collapse"><tr style="background:#e9eff7"><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>'
- +v.items.map(function(i){return '<tr><td>'+esc(i.nom)+'</td><td>'+fmt(i.prix)+'</td><td>'+i.qte+'</td><td>'+fmt(i.prix*i.qte)+'</td></tr>';}).join('')
- +'</table><p>Remise : '+v.remise+'% • Taxe : '+v.taxe+'%</p><h3>Total : '+fmt(v.total)+'</h3>'
- +'<p>Payé : '+fmt(v.paye)+'<br>Reste : '+fmt(resteVente(v))+'</p>'
- +'<p style="text-align:center;margin-top:26px">'+esc(DB.entreprise.pied||'Merci de votre confiance.')+'</p>'
- +'<p style="margin-top:48px;text-align:right">Signature / Cachet<br><br>__________________</p></body></html>';}
-function voirFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});
- var w=window.open('','_blank');w.document.write(factureHTML(v));w.document.close();
- setTimeout(function(){w.print();},500);}
+ var brut=v.items.reduce(function(s,i){return s+i.prix*i.qte;},0);
+ var remiseMt=Math.round(brut*(v.remise||0)/100),taxeMt=v.total-(brut-remiseMt);
+ var lignes=v.items.map(function(i,idx){return ligneDoc(idx+1,i.nom,i.prix,i.qte);}).join('');
+ var totaux=totalDoc('Sous-total',brut)
+  +(v.remise?totalDoc('Remise '+v.remise+' %',-remiseMt):'')
+  +(v.taxe?totalDoc('Taxe '+v.taxe+' %',taxeMt):'')
+  +totalDoc('TOTAL',v.total,'grand')
+  +totalDoc('Payé',v.paye)
+  +totalDoc('Reste à payer',resteVente(v),resteVente(v)>0?'reste':'');
+ var etat=resteVente(v)<=0?'Payée':(v.paye>0?'Partiellement payée':'Impayée');
+ return docImprimable('FACTURE',v.num,new Date(v.date).toLocaleString('fr-FR'),
+  clientNom(v.clientId),
+  [c&&c.tel?'Tél : '+c.tel:'',c&&c.adresse?c.adresse:'',c&&c.email?c.email:''].filter(Boolean),
+  [['Paiement',v.mode],['État',etat],['Vendeur',v.vendeur||'']],
+  lignes,totaux,v.total,'Arrêtée la présente facture à la somme de :');}
+function voirFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});ouvrirDoc(factureHTML(v));}
+function recuHTML(v){var c=DB.clients.find(function(x){return x.id==v.clientId;});
+ var lignes=ligneDoc(1,'Paiement de la facture '+v.num,v.paye,1);
+ var totaux=totalDoc('Total de la facture',v.total)
+  +totalDoc('MONTANT PAYÉ',v.paye,'grand')
+  +totalDoc('Reste à payer',resteVente(v),resteVente(v)>0?'reste':'');
+ return docImprimable('REÇU',v.num,new Date(v.date).toLocaleString('fr-FR'),
+  clientNom(v.clientId),
+  [c&&c.tel?'Tél : '+c.tel:'',c&&c.adresse?c.adresse:''].filter(Boolean),
+  [['Facture',v.num],['Paiement',v.mode]],
+  lignes,totaux,v.paye,'Reçu la somme de :');}
+function voirRecu(id){var v=DB.ventes.find(function(x){return x.id==id;});ouvrirDoc(recuHTML(v));}
+
 function partagerFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});
  var c=DB.clients.find(function(x){return x.id==v.clientId;});
  ouvrirWhatsApp(c?c.tel:'',texteFacture(v));}
@@ -475,19 +585,15 @@ function partagerRecu(id){var v=DB.ventes.find(function(x){return x.id==id;});
  ouvrirWhatsApp(c?c.tel:'',texteRecu(v));}
 function devisHTML(d){var c=DB.clients.find(function(x){return x.id==d.clientId;});
  var prix=d.prix||(d.qte?Math.round(d.total/d.qte):d.total);
- return '<html><head><meta charset="utf-8"><title>'+d.num+'</title></head><body style="font-family:Arial;padding:30px;color:#0f1f38">'
- +enteteFacture()
- +'<h2>Devis '+d.num+'</h2><p><b>Client :</b> '+esc(clientNom(d.clientId))
- +(c&&c.tel?'<br>Tél client : '+esc(c.tel):'')
- +'<br>Date : '+new Date(d.date).toLocaleDateString('fr-FR')+'</p>'
- +'<table border="1" cellspacing="0" cellpadding="8" width="100%" style="border-collapse:collapse"><tr style="background:#e9eff7"><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>'
- +'<tr><td>'+esc(d.nom)+'</td><td>'+fmt(prix)+'</td><td>'+d.qte+'</td><td>'+fmt(d.total)+'</td></tr></table>'
- +'<h3>Total du devis : '+fmt(d.total)+'</h3>'
- +'<p style="text-align:center;margin-top:26px">'+esc(DB.entreprise.pied||'Merci de votre confiance.')+'</p>'
- +'<p style="margin-top:48px;text-align:right">Signature / Cachet<br><br>__________________</p></body></html>';}
-function voirDevis(id){var d=DB.devis.find(function(x){return x.id==id;});
- var w=window.open('','_blank');w.document.write(devisHTML(d));w.document.close();
- setTimeout(function(){w.print();},500);}
+ return docImprimable('DEVIS',d.num,new Date(d.date).toLocaleDateString('fr-FR'),
+  clientNom(d.clientId),
+  [c&&c.tel?'Tél : '+c.tel:'',c&&c.adresse?c.adresse:'',c&&c.email?c.email:''].filter(Boolean),
+  [['Document','Devis / bon de commande']],
+  ligneDoc(1,d.nom,prix,d.qte),
+  totalDoc('Sous-total',d.total)+totalDoc('TOTAL DU DEVIS',d.total,'grand'),
+  d.total,'Arrêté le présent devis à la somme de :');}
+function voirDevis(id){var d=DB.devis.find(function(x){return x.id==id;});ouvrirDoc(devisHTML(d));}
+
 function partagerDevis(id){var d=DB.devis.find(function(x){return x.id==id;});
  var c=DB.clients.find(function(x){return x.id==d.clientId;});
  ouvrirWhatsApp(c?c.tel:'',texteDevis(d));}
@@ -610,18 +716,22 @@ function apercuEntreprise(){var box=el('apercuFacture');if(!box)return;
  var lignes=[adr,val('eTel')?'Tél : '+val('eTel'):'',val('eWhatsapp')?'WhatsApp : '+val('eWhatsapp'):'',
   val('eEmail')?'E-mail : '+val('eEmail'):'',val('eSite'),legal].filter(Boolean);
  box.innerHTML='<div style="text-align:center;border-bottom:3px solid #0b5ed7;padding-bottom:12px">'
- +'<div style="font-size:36px">'+esc(val('eLogo')||'🏢')+'</div>'
+ +(logoTemp?'<div><img src="'+logoTemp+'" style="max-width:170px;max-height:95px;object-fit:contain"></div>':'')
  +'<h3 style="margin:4px 0;color:#071a33">'+esc(val('eNom')||'Nom de l’entreprise')+'</h3>'
  +(val('eSlogan')?'<div class="small"><b>'+esc(val('eSlogan'))+'</b></div>':'')
  +lignes.map(function(l){return '<div class="small">'+esc(l)+'</div>';}).join('')
  +'</div><p class="small" style="text-align:center">'+esc(val('ePied')||'Merci de votre confiance.')+'</p>';}
-function vParams(){var e=DB.entreprise;
+function vParams(){var e=DB.entreprise;logoTemp=e.logoImg||'';
  el('main').innerHTML='<h2>⚙️ Paramètres</h2>'
  +'<div class="card"><h3>🏢 Mon entreprise</h3>'
  +'<p class="small">Le PDG saisit ces informations une seule fois. Elles s’affichent automatiquement en haut des factures, des reçus et des messages WhatsApp.</p>'
  +champEntreprise('eNom','Nom de l’entreprise *',e.nom,'text','Ex : DT Commerce')
  +champEntreprise('eSlogan','Slogan / activité',e.slogan,'text','Ex : Vente en gros et détail')
- +champEntreprise('eLogo','Logo (emoji)',e.logo,'text','🏢')
+ +'<label>Logo de l’entreprise (image)</label>'
+ +'<div id="logoApercu" class="logoPreview">'+(e.logoImg?'<img src="'+e.logoImg+'">':'<span class="small">Aucun logo importé</span>')+'</div>'
+ +'<input id="eLogoFile" type="file" accept="image/*" onchange="importerLogo(this)">'
+ +'<button type="button" class="btn2" style="width:100%" onclick="supprimerLogo()">Supprimer le logo</button>'
+ +'<p class="small">Choisis l’image du logo dans ton téléphone, puis touche Enregistrer mon entreprise. Le logo s’affichera en haut de l’application, sur les factures et sur les devis.</p>'
  +'</div><div class="card"><h3>📍 Coordonnées</h3>'
  +champEntreprise('eAdr','Adresse',e.adresse,'text','Ex : Grand Marché, Rue 12')
  +'<div class="flex"><div>'+champEntreprise('eVille','Ville',e.ville,'text','Bamako')+'</div>'
@@ -650,13 +760,13 @@ function vParams(){var e=DB.entreprise;
 function saveParams(){
  if(!val('eNom')){alert('Saisis le nom de l’entreprise');el('eNom').focus();return;}
  if(val('eEmail')&&val('eEmail').indexOf('@')<0){alert('E-mail incorrect');el('eEmail').focus();return;}
- DB.entreprise={nom:val('eNom'),slogan:val('eSlogan'),logo:val('eLogo')||'🏢',
+ DB.entreprise={nom:val('eNom'),slogan:val('eSlogan'),logo:'',logoImg:logoTemp||'',
   adresse:val('eAdr'),ville:val('eVille'),pays:val('ePays'),tel:val('eTel'),
   whatsapp:val('eWhatsapp'),email:val('eEmail'),site:val('eSite'),
   rccm:val('eRccm'),nif:val('eNif'),devise:val('eDevise')||'FCFA',
   taxe:num('eTaxe'),pied:val('ePied')||'Merci de votre confiance.'};
  log('Informations entreprise modifiées');save();
- el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
+ afficherLogoHeader();
  alert('✅ Entreprise enregistrée. Elle s’affichera sur les factures.');
  go('params');}
 function backup(){download('gestion-pro-sauvegarde.json',JSON.stringify(DB,null,2),'application/json');}
@@ -680,7 +790,7 @@ function nettoyerDemo(){
  if(!DB.ventes.length)DB.compteurFacture=1;
  if(!DB.devis.length)DB.compteurDevis=1;
  log('Données démo supprimées');save();
- el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
+ afficherLogoHeader();
  alert('✅ Application nettoyée.\nIl ne reste que tes vraies données.');
  go('params');}
 function resetDB(){
