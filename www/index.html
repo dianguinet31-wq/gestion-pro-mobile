@@ -1,702 +1,406 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestion Pro Mobile</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#071a33">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<title>Gestion BPM Pro</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#e9eff7;color:#0f1f38;padding-bottom:92px}
-header{background:linear-gradient(135deg,#04101f,#071a33 45%,#0b5ed7);color:#fff;padding:18px 16px 22px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:20;box-shadow:0 10px 30px #071a3340}
-header .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:23px;font-weight:900;letter-spacing:.2px}.sub{opacity:.85;font-size:13px;margin-top:2px}
-.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0b5ed7);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;border:2px solid #ffffff66}
-main{padding:16px 14px;max-width:980px;margin:auto;animation:fade .25s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-h2{font-size:24px;margin:8px 2px 14px;color:#071a33}h3{color:#071a33}
+:root{--navy:#071a33;--blue:#0b4ea2;--blue2:#0a7bd6;--green:#0aa66a;--orange:#f59e0b;--red:#dc2626;--bg:#eef3f9;--card:#fff;--text:#0f2137;--muted:#64748b;--line:#dbe5f1;--radius:20px;--shadow:0 10px 30px rgba(7,26,51,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.topbar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--navy),var(--blue) 65%,var(--blue2));color:#fff;padding:16px 18px 20px;border-radius:0 0 28px 28px;box-shadow:var(--shadow)}
+.toprow{display:flex;align-items:center;gap:12px}
+.backbtn{display:none;align-items:center;gap:6px;background:#fff;color:var(--navy);font-weight:800;padding:10px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.backbtn.show{display:inline-flex}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.logoBox{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:28px;overflow:hidden;flex:0 0 auto;border:1px solid rgba(255,255,255,.25)}
+.logoBox img{width:100%;height:100%;object-fit:contain;background:#fff}
+.brand h1{font-size:23px;line-height:1.05;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:4px 0 0;opacity:.85;font-size:13px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#19c37d,#0a7bd6);display:grid;place-items:center;font-weight:900;border:2px solid rgba(255,255,255,.7)}
+.logout{background:#fff;color:var(--navy);font-weight:800;padding:11px 15px;border-radius:14px}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 112px}
+.pageTitle{font-size:26px;margin:4px 2px 4px}
+.pageSub{color:var(--muted);margin:0 2px 16px;line-height:1.45}
+.card{background:var(--card);border:1px solid #e6eef7;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2,.card h3{margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}.grid2{grid-template-columns:1fr 1fr}}
-.grid2{display:grid;grid-template-columns:1fr;gap:12px}
-.card{background:#fff;border-radius:20px;padding:16px;margin:10px 0;box-shadow:0 6px 22px #071a3314;border:1px solid #ffffff}
-.kpi{margin:0;position:relative;overflow:hidden}.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0b5ed7,#22c55e)}
-.kpi .lab{font-size:13px;color:#5b6b82}.kpi .val{font-size:23px;font-weight:900;margin-top:5px}
-.vert{color:#16a34a}.rouge{color:#dc2626}.orange{color:#f59e0b}.bleu{color:#0b5ed7}
-input,select,textarea{width:100%;padding:15px;margin:6px 0;font-size:16px;border:2px solid #dbe5f2;border-radius:15px;background:#fff;outline:none}
-input:focus,select:focus{border-color:#0b5ed7}
-button{border:0;border-radius:15px;padding:14px 16px;font-weight:800;font-size:15px;cursor:pointer}
-button:active{transform:scale(.98)}
-.btn{background:linear-gradient(135deg,#0b5ed7,#073b8f);color:#fff;width:100%;margin:6px 0;box-shadow:0 8px 18px #0b5ed740}
-.btn2{background:#e8eff9;color:#071a33}.danger{background:#fee2e2;color:#b91c1c}
-.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;width:100%;margin:6px 0;box-shadow:0 8px 18px #16a34a40}
-.small{font-size:13px;color:#5b6b82}
-.item{background:#fff;border-radius:17px;padding:14px;margin:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:0 4px 16px #071a3310}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800}
-.b-vert{background:#dcfce7;color:#166534}.b-rouge{background:#fee2e2;color:#991b1b}.b-orange{background:#ffedd5;color:#9a3412}.b-bleu{background:#dbeafe;color:#1e40af}
-.prod{text-align:center;margin:0}.prod .e{font-size:48px;background:#eef4ff;border-radius:16px;padding:12px;margin-bottom:8px}
-.prod img{width:100%;height:95px;object-fit:cover;border-radius:14px}
-.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
-.bar{flex:1;background:linear-gradient(#22c55e,#0b5ed7,#071a33);border-radius:9px 9px 0 0;min-height:4px;position:relative}
-.bar span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11px;color:#5b6b82}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;border-bottom:1px solid #e5edf7;text-align:left}
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 10%,#1473e6,transparent 45%),linear-gradient(160deg,#04101f,#071a33 55%,#0b3d91)}
-.login .card{width:100%;max-width:430px;padding:28px;border-radius:28px}
-.appicon{width:92px;height:92px;margin:auto;border-radius:26px;background:linear-gradient(145deg,#0b5ed7,#071a33);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;box-shadow:0 16px 35px #0b5ed755}
-.hide{display:none!important}.flex{display:flex;gap:8px}.flex>*{flex:1}
-.bottomnav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:#071a33f2;backdrop-filter:blur(12px);border-radius:24px;display:flex;padding:8px;box-shadow:0 16px 40px #04101f66}
-.bottomnav button{flex:1;background:transparent;color:#bcd2ef;border-radius:17px;padding:9px 2px;font-size:12px;line-height:1.25}
-.bottomnav button .ic{display:block;font-size:22px}
-.bottomnav button.on{background:#fff;color:#071a33}
-.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.menu button{background:#fff;border-radius:20px;padding:20px 6px;box-shadow:0 6px 20px #071a3314;font-size:14px}
-.menu .ic{display:block;font-size:34px;margin-bottom:8px}
-@media print{header,.bottomnav,.noprint{display:none}body{background:#fff;padding:0}}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.actions button{padding:10px 12px}
-.wa{background:#dcf8e3!important;color:#075e2b}
-.call{background:#dbeafe!important;color:#073b8f}
-.empty{text-align:center;color:#5b6b82;padding:22px}
-.item{align-items:flex-start}
-</style></head><body>
-<div id="login" class="login"><div class="card">
-<div class="appicon">GP</div>
-<h1 style="text-align:center;color:#071a33;margin:6px">Gestion Pro</h1>
-<p class="small" style="text-align:center">Boutiques • Supermarchés • Grossistes • PME<br>Stock, caisse, dettes, factures, bénéfices</p>
-<label>Identifiant</label><input id="li" value="admin" autocomplete="username">
-<label>Mot de passe</label><input id="lp" type="password" placeholder="Mot de passe">
-<button class="btn" onclick="login()">🔐 Se connecter</button>
-<p class="small">Première connexion : <b>admin / BAMAKO</b><br>Configure ensuite ton entreprise dans Paramètres.</p>
-</div></div>
-
-<div id="app" class="hide">
-<header><div class="row"><div><div class="logo" id="entNom">🏢 Gestion Pro</div>
-<div class="sub" id="userInfo"></div></div>
-<div style="display:flex;gap:8px;align-items:center"><div class="avatar" id="avatar">G</div>
-<button class="btn2" onclick="logout()">Sortir</button></div></div></header>
-<main id="main"></main>
-<nav id="nav" class="bottomnav"></nav>
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow);border:1px solid #e6eef7}
+.stat .ic{font-size:24px}.stat b{display:block;font-size:20px;margin:8px 0 2px}.stat span{color:var(--muted);font-size:13px}
+label{display:block;font-weight:750;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:14px 15px;border:1.5px solid var(--line);border-radius:14px;background:#fbfdff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 4px rgba(10,123,214,.12)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-weight:850;padding:14px 18px;border-radius:14px;box-shadow:0 8px 20px rgba(11,78,162,.25);text-decoration:none}
+.btn.green{background:linear-gradient(135deg,#07875a,#0aa66a)}
+.btn.orange{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.btn.light{background:#eef4fb;color:var(--navy);box-shadow:none}
+.btn.red{background:#fee2e2;color:var(--red);box-shadow:none}
+.btn.full{width:100%;margin-top:16px}
+.btn.small{padding:9px 12px;border-radius:11px;font-size:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.item{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #edf2f7}
+.item:last-child{border-bottom:0}
+.thumb{width:52px;height:52px;border-radius:14px;background:#eef4fb;display:grid;place-items:center;font-size:26px;overflow:hidden;flex:0 0 auto}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.grow{flex:1;min-width:0}.grow b{display:block}.muted{color:var(--muted);font-size:13px;line-height:1.4}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#e0f2fe;color:#075985}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.empty .big{font-size:44px;margin-bottom:8px}
+.bottomnav{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;background:rgba(7,26,51,.97);border-radius:24px;display:grid;grid-template-columns:repeat(5,1fr);padding:9px;box-shadow:0 18px 40px rgba(7,26,51,.35)}
+.bottomnav button{background:transparent;color:#cbd5e1;border-radius:16px;padding:8px 2px;font-size:12px;font-weight:750}
+.bottomnav button span{display:block;font-size:21px;margin-bottom:2px}
+.bottomnav button.active{background:#fff;color:var(--navy)}
+.menuGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.menuBtn{background:#fff;border:1px solid #e6eef7;border-radius:18px;padding:18px;text-align:left;box-shadow:var(--shadow)}
+.menuBtn span{font-size:30px;display:block;margin-bottom:8px}.menuBtn b{display:block}.menuBtn small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:34px;height:34px;border-radius:10px;background:#eef4fb;font-weight:900}
+.totalBox{background:var(--navy);color:#fff;border-radius:18px;padding:16px;margin-top:16px}
+.totalBox div{display:flex;justify-content:space-between;padding:5px 0}.totalBox .grand{font-size:21px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);margin-top:8px;padding-top:12px}
+.logoPreview{width:130px;height:130px;border:2px dashed #b6c9de;border-radius:22px;display:grid;place-items:center;background:#f8fbff;overflow:hidden;font-size:48px;margin:8px 0}
+.logoPreview img{width:100%;height:100%;object-fit:contain;background:#fff}
+.modal{position:fixed;inset:0;background:rgba(7,26,51,.62);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.modal.show{display:flex}.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:24px;padding:18px}
+.login{position:fixed;inset:0;z-index:80;background:linear-gradient(150deg,var(--navy),var(--blue));display:grid;place-items:center;padding:18px}
+.loginCard{background:#fff;border-radius:26px;padding:26px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,.3);text-align:center}
+.loginCard .mark{width:76px;height:76px;margin:auto;border-radius:22px;background:linear-gradient(135deg,var(--blue),var(--green));color:#fff;display:grid;place-items:center;font-size:36px;font-weight:900}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:90;background:var(--navy);color:#fff;padding:13px 18px;border-radius:999px;font-weight:750;box-shadow:var(--shadow);display:none;max-width:92vw;text-align:center}
+#printArea{display:none}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}th{background:#f1f5f9}
+@media(min-width:920px){
+ main{padding:26px 28px 40px 238px;max-width:none}
+ .topbar{margin-left:210px;border-radius:0 0 0 28px}
+ .bottomnav{left:14px;right:auto;top:14px;bottom:14px;width:182px;display:flex;flex-direction:column;gap:6px}
+ .bottomnav button{text-align:left;padding:13px;font-size:15px}.bottomnav button span{display:inline;margin-right:10px}
+ .grid{grid-template-columns:repeat(4,1fr)}.menuGrid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:560px){.brand h1{font-size:19px}.logout{padding:10px}.avatar{display:none}.row{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:16px}}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;padding:24px;font-family:Arial,sans-serif}.invHead{display:flex;gap:16px;align-items:center;border-bottom:3px solid #071a33;padding-bottom:14px}.invHead img{width:90px;height:90px;object-fit:contain}}
+</style>
+</head>
+<body>
+<div id="login" class="login" style="display:none">
+ <div class="loginCard">
+  <div class="mark">B</div>
+  <h1>Gestion BPM Pro</h1>
+  <p class="muted">Caisse, stock, dettes, factures et devis.<br>Simple, rapide, professionnel.</p>
+  <label style="text-align:left">Identifiant</label><input id="loginUser" value="admin" autocomplete="username">
+  <label style="text-align:left">Mot de passe</label><input id="loginPass" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <button class="btn full" onclick="doLogin()">Se connecter</button>
+  <p class="muted" id="loginMsg"></p>
+ </div>
 </div>
 
+<header class="topbar">
+ <div class="toprow">
+  <button id="backBtn" class="backbtn" onclick="goBack()">← Retour</button>
+  <div class="brand">
+   <div class="logoBox" id="headLogo">🏢</div>
+   <div style="min-width:0"><h1 id="headName">Mon entreprise</h1><p id="headSub">Administrateur • admin</p></div>
+  </div>
+  <div class="avatar">A</div>
+  <button class="logout" onclick="logout()">Sortir</button>
+ </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottomnav" id="bottomNav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
 <script>
-/* ===== Base de données locale (hors connexion) =====
-Tables: entreprise, utilisateurs, produits, clients, fournisseurs,
-ventes/factures, achats fournisseurs, depenses, mouvements, devis, journal.
-Relations: vente.clientId, vente.items[].produitId, achat.fournisseurId/produitId.
-Règles: vente -> stock diminue; achat -> stock augmente;
-dette client = reste des factures; dette fournisseur = reste des achats;
-encaissé = montants réellement payés (jamais le crédit). */
-var KEY='gestionpro_db_v1';
-function uid(){return Date.now()+Math.floor(Math.random()*9999);}
-function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.toISOString();}
-function seed(){return {
- entreprise:{nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},
- users:[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}],
- produits:[],clients:[],fournisseurs:[],ventes:[],achats:[],depenses:[],
- mouvements:[],devis:[],journal:[],
- compteurFacture:1,compteurDevis:1
-};}
-var DB;
-try{DB=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){DB=seed();}
-DB.entreprise=Object.assign({nom:'Mon entreprise',slogan:'',tel:'',whatsapp:'',adresse:'',ville:'Bamako',pays:'Mali',email:'',site:'',rccm:'',nif:'',devise:'FCFA',taxe:0,logo:'🏢',pied:'Merci de votre confiance.'},DB.entreprise||{});
-['users','produits','clients','fournisseurs','ventes','achats','depenses','mouvements','devis','journal'].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[];});
-if(!DB.users.length)DB.users=[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}];
-if(!DB.compteurFacture)DB.compteurFacture=DB.ventes.length+1;
-if(!DB.compteurDevis)DB.compteurDevis=DB.devis.length+1;
-var user=null,page='dashboard',cart=[],editProduit=null,editClient=null,editFourn=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
-function fmt(n){return Math.round(+n||0).toLocaleString('fr-FR')+' '+DB.entreprise.devise;}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
-function el(id){return document.getElementById(id);}
-function val(id){return el(id)?el(id).value.trim():'';}
-function num(id){return +val(id)||0;}
-function log(action){DB.journal.unshift({date:new Date().toISOString(),user:user?user.login:'-',action:action});DB.journal=DB.journal.slice(0,200);}
-function clientNom(id){var c=DB.clients.find(function(x){return x.id==id;});return c?c.nom:'Client comptant';}
-function fournNom(id){var c=DB.fournisseurs.find(function(x){return x.id==id;});return c?c.nom:'-';}
-function resteVente(v){return Math.max(0,v.total-v.paye);}
-function resteAchat(a){return Math.max(0,a.total-a.paye);}
-function telPropre(t){var n=String(t||'').replace(/[^0-9+]/g,'');
- if(n.indexOf('+')==0)n=n.slice(1);
- if(n.indexOf('00')==0)n=n.slice(2);
- if(n.length==8)n='223'+n;
- return n;}
-function lienWhatsApp(tel,txt){return 'https://wa.me/'+telPropre(tel)+'?text='+encodeURIComponent(txt);}
-function ouvrirWhatsApp(tel,txt){window.open(lienWhatsApp(tel,txt),'_blank');}
-function boutonAppel(tel){return tel?'<a href="tel:+'+telPropre(tel)+'"><button class="btn2 call">📞 Appeler</button></a>':'';}
-function boutonsContact(tel,txt){if(!tel)return '';
- return boutonAppel(tel)+' <a href="'+lienWhatsApp(tel,txt)+'" target="_blank"><button class="btn2 wa">💬 WhatsApp</button></a>';}
-function enteteTexte(){var e=DB.entreprise;
- return [e.nom,e.slogan,[e.adresse,e.ville,e.pays].filter(Boolean).join(', '),
-  e.tel?'Tél : '+e.tel:'',e.whatsapp?'WhatsApp : '+e.whatsapp:'',
-  e.email?'E-mail : '+e.email:'',e.site,
-  [e.rccm?'RCCM : '+e.rccm:'',e.nif?'NIF : '+e.nif:''].filter(Boolean).join(' • ')
- ].filter(Boolean).join('\n');}
-function texteFacture(v){var lignes=v.items.map(function(i){
-  return '• '+i.nom+' x'+i.qte+' = '+fmt(i.prix*i.qte);}).join('\n');
- return enteteTexte()+'\n\n🧾 FACTURE '+v.num+'\nClient : '+clientNom(v.clientId)
- +'\nDate : '+new Date(v.date).toLocaleString('fr-FR')
- +'\n\n'+lignes
- +'\n\nTotal : '+fmt(v.total)
- +(v.remise?'\nRemise : '+v.remise+'%':'')
- +(v.taxe?'\nTaxe : '+v.taxe+'%':'')
- +'\nPayé : '+fmt(v.paye)+'\nReste à payer : '+fmt(resteVente(v))
- +'\nPaiement : '+v.mode
- +'\n\n'+(DB.entreprise.pied||'Merci de votre confiance.');}
-function texteRecu(v){return enteteTexte()+'\n\n✅ REÇU DE PAIEMENT\nFacture : '+v.num
- +'\nClient : '+clientNom(v.clientId)
- +'\nDate : '+new Date(v.date).toLocaleString('fr-FR')
- +'\nMontant payé : '+fmt(v.paye)
- +'\nReste à payer : '+fmt(resteVente(v))
- +'\nPaiement : '+v.mode
- +'\n\n'+(DB.entreprise.pied||'Merci de votre confiance.');}
-function texteDevis(d){var prix=d.prix||(d.qte?Math.round(d.total/d.qte):d.total);
- return enteteTexte()+'\n\n📄 DEVIS '+d.num+'\nClient : '+clientNom(d.clientId)
- +'\nDate : '+new Date(d.date).toLocaleDateString('fr-FR')
- +'\n\n• '+d.nom+' x'+d.qte+' = '+fmt(d.total)
- +'\nPrix unitaire : '+fmt(prix)
- +'\n\nTOTAL DU DEVIS : '+fmt(d.total)
- +'\n\n'+(DB.entreprise.pied||'Merci de votre confiance.');}
-function texteDette(clientId){var vs=DB.ventes.filter(function(v){
-  return v.clientId==clientId&&resteVente(v)>0;});
- var total=vs.reduce(function(s,v){return s+resteVente(v);},0);
- return 'Bonjour '+clientNom(clientId)+', ici '+DB.entreprise.nom+'.\n\n'
- +'Petit rappel pour votre solde : '+fmt(total)+'\n'
- +vs.map(function(v){return '• '+v.num+' : reste '+fmt(resteVente(v));}).join('\n')
- +'\n\nMerci de passer régler ou de nous appeler'
- +(DB.entreprise.tel?' au '+DB.entreprise.tel:'')+'.';}
+const KEY='bpm_pro_v2';
+let S=load();
+let page='accueil', stack=[], cart=[], saleMode='facture', editProduct=null, editClient=null, tempLogo='', tempPhoto='', scanStream=null;
 
+function def(){return{entreprise:{nom:'Mon entreprise',slogan:'',logo:'',adresse:'',ville:'Bamako',pays:'Mali',tel:'',email:''},produits:[],clients:[],factures:[],devis:[],settings:{password:'admin'},seq:{facture:1,devis:1}}}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.entreprise)return Object.assign(def(),x)}catch(e){} return def()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));renderHead()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n){return Number(n||0).toLocaleString('fr-FR')+' FCFA'}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function val(id){return document.getElementById(id)?.value.trim()||''}
+function num(id){return Number(String(val(id)).replace(/\s/g,''))||0}
 
-/* ===== Calculs financiers ===== */
-function inPeriod(date,periode){var d=new Date(date),now=new Date();
- if(periode=='jour')return d.toDateString()==now.toDateString();
- if(periode=='mois')return d.getMonth()==now.getMonth()&&d.getFullYear()==now.getFullYear();
- if(periode=='semaine'){var s=new Date(now);s.setDate(now.getDate()-7);return d>=s;}
- if(periode=='annee')return d.getFullYear()==now.getFullYear();
- return true;}
-function ca(p){return DB.ventes.filter(function(v){return inPeriod(v.date,p);}).reduce(function(s,v){return s+v.total;},0);}
-function encaisse(p){return DB.ventes.filter(function(v){return inPeriod(v.date,p);}).reduce(function(s,v){return s+v.paye;},0);}
-function beneficeBrut(p){return DB.ventes.filter(function(v){return inPeriod(v.date,p);}).reduce(function(s,v){
- var cout=v.items.reduce(function(a,i){return a+(i.achat||0)*i.qte;},0);return s+(v.total-cout);},0);}
-function depensesTotal(p){return DB.depenses.filter(function(d){return inPeriod(d.date,p);}).reduce(function(s,d){return s+d.montant;},0);}
-function detteClients(){return DB.ventes.reduce(function(s,v){return s+resteVente(v);},0);}
-function detteFourn(){return DB.achats.reduce(function(s,a){return s+resteAchat(a);},0);}
-function valeurStock(){return DB.produits.filter(function(p){return !p.archive;}).reduce(function(s,p){return s+p.achat*p.qte;},0);}
-function alertes(){var a=[];
- DB.produits.forEach(function(p){if(!p.archive&&p.qte<=0)a.push({t:'rouge',m:'⛔ Rupture : '+p.nom});
-  else if(!p.archive&&p.qte<=p.seuil)a.push({t:'orange',m:'⚠️ Stock faible : '+p.nom+' ('+p.qte+' restant)'});});
- DB.ventes.forEach(function(v){if(resteVente(v)>0)a.push({t:'rouge',m:'🧾 Facture impayée '+v.num+' — '+clientNom(v.clientId)+' : '+fmt(resteVente(v))});});
- DB.achats.forEach(function(x){if(resteAchat(x)>0)a.push({t:'orange',m:'🏭 À payer à '+fournNom(x.fournisseurId)+' : '+fmt(resteAchat(x))});});
- return a;}
+function renderHead(){
+ document.getElementById('headName').textContent=S.entreprise.nom||'Mon entreprise';
+ document.getElementById('headSub').textContent=(S.entreprise.slogan||'Administrateur • admin');
+ document.getElementById('headLogo').innerHTML=S.entreprise.logo?`<img src="${S.entreprise.logo}" alt="Logo">`:'🏢';
+ document.getElementById('backBtn').classList.toggle('show',page!=='accueil');
+ const nav=[['accueil','🏠','Accueil'],['caisse','🛒','Caisse'],['stock','📦','Stock'],['dettes','💳','Dettes'],['plus','☰','Plus']];
+ document.getElementById('bottomNav').innerHTML=nav.map(n=>`<button class="${page===n[0]||(n[0]==='plus'&&['clients','factures','devis','entreprise','sauvegarde','securite'].includes(page))?'active':''}" onclick="go('${n[0]}',false)"><span>${n[1]}</span>${n[2]}</button>`).join('');
+}
+function go(p,push=true){if(push&&page!==p)stack.push(page);if(!push)stack=[];page=p;render();window.scrollTo(0,0)}
+function goBack(){page=stack.pop()||'accueil';render();window.scrollTo(0,0)}
+function title(t,s=''){return `<h2 class="pageTitle">${t}</h2>${s?`<p class="pageSub">${s}</p>`:''}`}
+function empty(icon,text,btn='',fn=''){return `<div class="empty"><div class="big">${icon}</div><p>${text}</p>${btn?`<button class="btn" onclick="${fn}">${btn}</button>`:''}</div>`}
 
-/* ===== Connexion et rôles ===== */
-var PAGES=[['dashboard','📊 Tableau de bord'],['caisse','🛒 Caisse'],['stock','📦 Stock'],
-['dettes','💳 Dettes'],['factures','🧾 Factures'],['clients','👥 Clients'],
-['fournisseurs','🏭 Fournisseurs'],['depenses','💰 Finances'],['rapports','📈 Rapports'],
-['alertes','🔔 Alertes'],['users','👤 Utilisateurs'],['params','⚙️ Paramètres']];
-var DROITS={admin:'all',gestionnaire:['dashboard','caisse','stock','dettes','factures','clients','fournisseurs','depenses','rapports','alertes'],
- caissier:['dashboard','caisse','factures','clients','alertes'],
- vendeur:['dashboard','caisse','stock','clients']};
-function peut(p){return p=='plus'||DROITS[user.role]=='all'||DROITS[user.role].indexOf(p)>-1;}
-function login(){var u=DB.users.find(function(x){return x.login==val('li')&&x.pass==val('lp');});
- if(!u){alert('Identifiant ou mot de passe incorrect');return;}
- user=u;if(u.pass=='BAMAKO'||u.doitChanger){ecranMdpObligatoire();return;}sessionStorage.setItem('gp_user',u.id);log('Connexion');save();start();}
-function ecranMdpObligatoire(){el('login').innerHTML='<div class="card" style="max-width:420px;margin:40px auto"><h2>🔑 Changer le mot de passe</h2><p><b>Obligatoire :</b> vous utilisez encore le mot de passe par défaut. Choisissez votre nouveau mot de passe pour continuer.</p><label>Nouveau mot de passe</label><input id="mdp1" type="password" placeholder="Nouveau mot de passe"><label>Confirmer le nouveau mot de passe</label><input id="mdp2" type="password" placeholder="Confirmer"><button class="btn" onclick="validerMdpObligatoire()">✅ Enregistrer mon nouveau mot de passe</button></div>';}
-function validerMdpObligatoire(){var a=val('mdp1'),b=val('mdp2');if(!a||a.length<4){alert('Mot de passe trop court : 4 caractères minimum');return;}if(a=='BAMAKO'){alert('Choisissez un mot de passe différent de BAMAKO');return;}if(a!=b){alert('Les deux mots de passe ne sont pas pareils');return;}user.pass=a;user.doitChanger=false;save();sessionStorage.setItem('gp_user',user.id);log('Mot de passe changé (obligatoire)');alert('✅ Mot de passe enregistré. Connectez-vous avec le nouveau mot de passe.');location.reload();}
-function changerMonMdp(){var a=val('mdpActuel'),n=val('mdpNouveau'),c=val('mdpConfirme');if(a!=user.pass){alert('Mot de passe actuel incorrect');return;}if(!n||n.length<4){alert('Nouveau mot de passe trop court : 4 caractères minimum');return;}if(n!=c){alert('Les deux nouveaux mots de passe ne sont pas pareils');return;}user.pass=n;user.doitChanger=false;save();log('Mot de passe changé');alert('✅ Mot de passe changé. Utilisez le nouveau à la prochaine connexion.');go('users');}
-function resetMdp(id){var u=DB.users.find(function(x){return x.id==id;});if(!u)return;var n=prompt('Nouveau mot de passe pour '+u.nom+' ('+u.login+') :');if(n===null)return;if(!n||n.length<4){alert('Mot de passe trop court : 4 caractères minimum');return;}u.pass=n;u.doitChanger=true;save();log('Mot de passe réinitialisé pour '+u.login);alert('✅ Mot de passe changé pour '+u.nom+'. Il devra le changer à sa prochaine connexion.');go('users');}
-function logout(){sessionStorage.removeItem('gp_user');location.reload();}
-function start(){el('login').classList.add('hide');el('app').classList.remove('hide');
- el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
- el('userInfo').textContent=user.nom+' • '+user.role;el('avatar').textContent=user.nom.charAt(0).toUpperCase();go('dashboard');}
-function go(p){if(!peut(p)){alert('Accès non autorisé pour ton rôle');return;}
- page=p;var nb=alertes().length;
- var tabs=[['dashboard','🏠','Accueil'],['caisse','🛒','Caisse'],['stock','📦','Stock'],['dettes','💳','Dettes'],['plus','☰','Plus']];
- var plusPages=['factures','clients','fournisseurs','depenses','rapports','alertes','users','params'];
- el('nav').innerHTML=tabs.filter(function(x){return peut(x[0]);}).map(function(x){
-  var on=(page==x[0]||(x[0]=='plus'&&plusPages.indexOf(page)>-1));
-  return '<button class="'+(on?'on':'')+'" onclick="go(\''+x[0]+'\')"><span class="ic">'+x[1]+'</span>'+x[2]+(x[0]=='plus'&&nb?' ('+nb+')':'')+'</button>';}).join('');
- ({dashboard:vDashboard,caisse:vCaisse,stock:vStock,dettes:vDettes,factures:vFactures,
-   clients:vClients,fournisseurs:vFourn,depenses:vDepenses,rapports:vRapports,
-   alertes:vAlertes,users:vUsers,params:vParams,plus:vPlus}[p])();
- window.scrollTo(0,0);}
-function vPlus(){var items=[['factures','🧾','Factures'],['clients','👥','Clients'],
- ['fournisseurs','🏭','Fournisseurs'],['depenses','💰','Finances'],['rapports','📈','Rapports'],
- ['alertes','🔔','Alertes'],['users','👤','Utilisateurs'],['params','⚙️','Paramètres']];
- el('main').innerHTML='<h2>☰ Tous les modules</h2><div class="menu">'
- +items.filter(function(x){return peut(x[0]);}).map(function(x){
-  return '<button onclick="go(\''+x[0]+'\')"><span class="ic">'+x[1]+'</span>'+x[2]+'</button>';}).join('')
- +'</div><div class="card"><h3>🏢 '+esc(DB.entreprise.nom)+'</h3><p class="small">Gestion Pro Mobile • '+esc(DB.entreprise.devise)+' • Mode hors connexion</p></div>';}
+function render(){
+ renderHead();
+ const pages={accueil:vAccueil,caisse:vCaisse,stock:vStock,dettes:vDettes,plus:vPlus,clients:vClients,factures:()=>vDocs('factures'),devis:()=>vDocs('devis'),entreprise:vEntreprise,sauvegarde:vSauvegarde,securite:vSecurite};
+ document.getElementById('app').innerHTML=(pages[page]||vAccueil)();
+ if(page==='caisse')renderCart();
+}
 
-/* ===== Tableau de bord ===== */
-function kpi(lab,val,cls){return '<div class="card kpi"><div class="lab">'+lab+'</div><div class="val '+(cls||'')+'">'+val+'</div></div>';}
-function vDashboard(){var rupture=DB.produits.filter(function(p){return !p.archive&&p.qte<=0;}).length;
- var imp=DB.ventes.filter(function(v){return resteVente(v)>0;}).length;
- var jours=[],max=1;
- for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
-  var t=DB.ventes.filter(function(v){return new Date(v.date).toDateString()==d.toDateString();})
-   .reduce(function(s,v){return s+v.total;},0);
-  jours.push({lab:d.toLocaleDateString('fr-FR',{weekday:'short'}),t:t});if(t>max)max=t;}
- var top={};DB.ventes.forEach(function(v){v.items.forEach(function(i){top[i.nom]=(top[i.nom]||0)+i.qte;});});
- var topArr=Object.keys(top).map(function(k){return[nom=k,top[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
- var bienvenue=(!DB.produits.length&&!DB.ventes.length&&user.role=='admin')?'<div class="card"><h3>👋 Bienvenue dans Gestion Pro</h3>'+'<p class="small">Commence dans cet ordre :</p>'+'<div class="actions"><button class="btn2" onclick="go(\'params\')">1️⃣ Mon entreprise</button>'+'<button class="btn2" onclick="go(\'stock\')">2️⃣ Ajouter les produits</button>'+'<button class="btn2" onclick="go(\'clients\')">3️⃣ Ajouter les clients</button>'+'<button class="btn2" onclick="go(\'caisse\')">4️⃣ Vendre</button></div></div>':'';
- el('main').innerHTML='<h2>📊 Tableau de bord</h2>'+bienvenue+'<div class="grid">'
- +kpi("💵 Chiffre d'affaires du jour",fmt(ca('jour')),'bleu')
- +kpi("📅 Chiffre d'affaires du mois",fmt(ca('mois')),'bleu')
- +kpi('✅ Encaissé (réel)',fmt(encaisse('tout')),'vert')
- +kpi('📈 Bénéfice brut',fmt(beneficeBrut('tout')),'vert')
- +kpi('💸 Dépenses',fmt(depensesTotal('tout')),'rouge')
- +kpi('🧮 Bénéfice net estimé',fmt(beneficeBrut('tout')-depensesTotal('tout')),'vert')
- +kpi('👥 Dettes clients',fmt(detteClients()),'rouge')
- +kpi('🏭 Dettes fournisseurs',fmt(detteFourn()),'orange')
- +kpi('📦 Produits en stock',DB.produits.filter(function(p){return !p.archive;}).length)
- +kpi('🏷️ Valeur du stock',fmt(valeurStock()))
- +kpi('🧾 Factures impayées',imp,'rouge')
- +kpi('⛔ Ruptures de stock',rupture,'rouge')
- +'</div><div class="grid2"><div class="card"><h3>Ventes des 7 derniers jours</h3><div class="bars">'
- +jours.map(function(j){return '<div class="bar" style="height:'+Math.max(4,j.t/max*120)+'px" title="'+fmt(j.t)+'"><span>'+j.lab+'</span></div>';}).join('')
- +'</div><br></div><div class="card"><h3>🏆 Produits les plus vendus</h3>'
- +(topArr.map(function(t){return '<div class="item"><span>'+esc(t[0])+'</span><b>'+t[1]+' vendu(s)</b></div>';}).join('')||'Aucune vente')
- +'</div></div><div class="card"><h3>Dernières ventes</h3>'
- +DB.ventes.slice(-5).reverse().map(function(v){return '<div class="item"><span>'+v.num+' • '+clientNom(v.clientId)+'<br><span class="small">'+new Date(v.date).toLocaleString('fr-FR')+' • '+v.mode+' • '+v.vendeur+'</span></span><b>'+fmt(v.total)+'</b></div>';}).join('')
- +'</div>';}
+function vAccueil(){
+ const f=S.factures, day=f.filter(x=>x.date===today()).reduce((a,x)=>a+x.total,0);
+ const dettes=f.reduce((a,x)=>a+Math.max(0,x.total-x.paye),0);
+ const faibles=S.produits.filter(p=>p.quantite<=p.seuil);
+ return `${title('Accueil','Vue rapide de votre boutique aujourd’hui.')}
+ <div class="grid">
+  <div class="stat"><div class="ic">💰</div><b>${fmt(day)}</b><span>Ventes du jour</span></div>
+  <div class="stat"><div class="ic">🧾</div><b>${f.length}</b><span>Factures</span></div>
+  <div class="stat"><div class="ic">💳</div><b>${fmt(dettes)}</b><span>Dettes à encaisser</span></div>
+  <div class="stat"><div class="ic">📦</div><b>${S.produits.length}</b><span>Produits en stock</span></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Actions rapides</h3><div class="actions">
+  <button class="btn green" onclick="go('caisse',false)">🛒 Nouvelle vente</button>
+  <button class="btn" onclick="go('stock',false)">📦 Ajouter un produit</button>
+  <button class="btn light" onclick="go('clients')">👥 Clients</button>
+  <button class="btn light" onclick="go('entreprise')">🏢 Mon entreprise</button>
+ </div></div>
+ <div class="card"><h3>⚠️ Stock faible</h3>${faibles.length?faibles.map(p=>`<div class="item"><div class="thumb">${p.photo?`<img src="${p.photo}">`:esc(p.emoji||'📦')}</div><div class="grow"><b>${esc(p.nom)}</b><span class="muted">Reste ${p.quantite}</span></div><span class="badge warn">À renouveler</span></div>`).join(''):empty('✅','Aucun produit en stock faible.')}</div>
+ <div class="card"><h3>Dernières ventes</h3>${f.length?[...f].reverse().slice(0,5).map(x=>docItem(x,'factures')).join(''):empty('🧾','Aucune vente pour le moment.','Commencer une vente',"go('caisse',false)")}</div>`;
+}
 
-/* ===== Caisse POS ===== */
-function vCaisse(){el('main').innerHTML='<h2>🛒 Caisse</h2>'
- +'<div class="flex"><input id="q" placeholder="🔍 Nom, référence ou code-barres" oninput="gridCaisse()">'
- +'<button class="btn2" style="flex:0 0 110px" onclick="scanner()">📷 Scanner</button></div>'
- +'<div id="grille" class="grid"></div><div class="card"><h3>Panier</h3><div id="pan"></div>'
- +'<label>Client</label><select id="vClient"><option value="">Client comptant</option>'
- +DB.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join('')+'</select>'
- +'<div class="flex"><div><label>Remise %</label><input id="vRemise" type="number" value="0" oninput="panier()"></div>'
- +'<div><label>Taxe %</label><input id="vTaxe" type="number" value="'+DB.entreprise.taxe+'" oninput="panier()"></div></div>'
- +'<label>Paiement</label><select id="vMode"><option>Espèces</option><option>Orange Money</option><option>Moov Money</option><option>Wave</option><option>Virement bancaire</option><option>Crédit</option></select>'
- +'<label>Montant payé maintenant</label><input id="vPaye" type="number" placeholder="Vide = tout payer">'
- +'<h3>Total : <span id="vTotal">0</span></h3>'
- +'<button class="ok" onclick="encaisser()">💰 Encaisser et créer la facture</button></div>';
- gridCaisse();panier();}
-function gridCaisse(){var q=val('q').toLowerCase();
- el('grille').innerHTML=DB.produits.filter(function(p){return !p.archive&&
-  (p.nom+' '+p.ref+' '+p.code+' '+p.cat).toLowerCase().indexOf(q)>-1;}).map(function(p){
-  return '<div class="card prod">'+(p.photo?'<img src="'+p.photo+'">':'<div class="e">'+p.emoji+'</div>')
-  +'<b>'+esc(p.nom)+'</b><br><span class="bleu"><b>'+fmt(p.vente)+'</b></span><br>'
-  +'<span class="badge '+(p.qte<=0?'b-rouge':p.qte<=p.seuil?'b-orange':'b-vert')+'">Stock : '+p.qte+'</span>'
-  +'<button class="btn" onclick="addCart('+p.id+')">➕ Ajouter</button></div>';}).join('')||'<div class="card empty">📦 Aucun produit pour le moment.<br>Ajoute tes produits dans <b>Stock</b>.</div>';}
-function scanner(){if(!('BarcodeDetector' in window)){alert('Scanner non disponible sur ce téléphone. Tape le code-barres dans la recherche.');return;}
- alert('Autorise la caméra, puis vise le code-barres.');
- navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
-  var v=document.createElement('video');v.srcObject=stream;v.play();
-  var det=new BarcodeDetector();var iv=setInterval(function(){det.detect(v).then(function(codes){
-   if(codes.length){clearInterval(iv);stream.getTracks().forEach(function(t){t.stop();});
-    el('q').value=codes[0].rawValue;gridCaisse();}});},500);
- }).catch(function(){alert('Caméra refusée');});}
-function addCart(id){var p=DB.produits.find(function(x){return x.id==id;});
- if(p.qte<=0){alert('Rupture de stock');return;}
- var l=cart.find(function(x){return x.id==id;});
- if(l){if(l.qte>=p.qte){alert('Stock insuffisant');return;}l.qte++;}
- else cart.push({id:p.id,nom:p.nom,prix:p.vente,achat:p.achat,qte:1});
- panier();}
-function chCart(id,d){var l=cart.find(function(x){return x.id==id;});if(!l)return;
- l.qte+=d;if(l.qte<=0)cart=cart.filter(function(x){return x.id!=id;});panier();}
-function totalCart(){var brut=cart.reduce(function(s,x){return s+x.prix*x.qte;},0);
- return Math.round(brut*(1-num('vRemise')/100)*(1+num('vTaxe')/100));}
-function panier(){if(!el('pan'))return;
- el('pan').innerHTML=cart.map(function(x){return '<div class="item"><span><b>'+esc(x.nom)+'</b><br>'+fmt(x.prix)+' x '+x.qte+'</span>'
- +'<span><button class="btn2" onclick="chCart('+x.id+',-1)">➖</button> <button class="btn2" onclick="chCart('+x.id+',1)">➕</button></span>'
- +'<b>'+fmt(x.prix*x.qte)+'</b></div>';}).join('')||'Panier vide';
- el('vTotal').textContent=fmt(totalCart());}
-function encaisser(){if(!cart.length){alert('Panier vide');return;}
- var total=totalCart(),mode=val('vMode'),clientId=val('vClient')?+val('vClient'):null;
- var paye=val('vPaye')===''? (mode=='Crédit'?0:total) : num('vPaye');
- if(paye>total)paye=total;
- if(total-paye>0&&!clientId){alert('Choisis un client pour enregistrer la dette');return;}
- cart.forEach(function(x){var p=DB.produits.find(function(y){return y.id==x.id;});
-  p.qte-=x.qte;DB.mouvements.unshift({date:new Date().toISOString(),produit:p.nom,type:'Vente',qte:-x.qte});});
- var v={id:uid(),num:'FAC-'+String(DB.compteurFacture++).padStart(4,'0'),
-  date:new Date().toISOString(),clientId:clientId,vendeur:user.login,mode:mode,
-  remise:num('vRemise'),taxe:num('vTaxe'),total:total,paye:paye,
-  items:cart.map(function(x){return{produitId:x.id,nom:x.nom,prix:x.prix,achat:x.achat,qte:x.qte};})};
- DB.ventes.push(v);log('Vente '+v.num+' '+fmt(total));cart=[];save();
- var cli=DB.clients.find(function(x){return x.id==clientId;});
- var msg='✅ Facture '+v.num+' créée\nTotal : '+fmt(total)+'\nPayé : '+fmt(paye)+'\nReste : '+fmt(total-paye);
- if(cli&&cli.tel&&confirm(msg+'\n\nEnvoyer la facture au client sur WhatsApp ?'))partagerFacture(v.id);
- else alert(msg);
- go('factures');}
+function vCaisse(){
+ return `${title('Caisse','Touchez un produit pour l’ajouter au panier.')}
+ <div class="card">
+  <div class="actions" style="margin:0 0 6px">
+   <button class="btn small ${saleMode==='facture'?'green':'light'}" onclick="saleMode='facture';render()">🧾 Facture</button>
+   <button class="btn small ${saleMode==='devis'?'orange':'light'}" onclick="saleMode='devis';render()">📄 Devis</button>
+   <button class="btn small light" onclick="startScan()">📷 Scanner</button>
+  </div>
+  <label>Rechercher un produit</label>
+  <input id="searchProd" placeholder="Nom, référence ou code-barres" oninput="filterProducts(this.value)">
+  <div id="prodList">${productList('')}</div>
+ </div>
+ <div class="card"><h3>🛒 Panier</h3><div id="cartBox"></div>
+  <label>Client</label>
+  <select id="saleClient"><option value="">Client comptant</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nom)} ${c.tel?'• '+esc(c.tel):''}</option>`).join('')}</select>
+  <div class="row"><div><label>Remise (FCFA)</label><input id="remise" type="number" inputmode="numeric" value="0" oninput="renderCart()"></div>
+  <div><label>Montant payé</label><input id="paye" type="number" inputmode="numeric" value="0" oninput="renderCart()"></div></div>
+  <div id="totals"></div>
+  <button class="btn green full" onclick="validateSale()">✅ Valider ${saleMode==='facture'?'la vente':'le devis'}</button>
+ </div>`;
+}
+function productList(q){
+ q=q.toLowerCase();
+ let list=S.produits.filter(p=>(p.nom+' '+p.ref+' '+p.code).toLowerCase().includes(q));
+ if(!list.length)return empty('📦','Aucun produit trouvé. Ajoutez d’abord vos produits dans Stock.','Aller au Stock',"go('stock',false)");
+ return list.map(p=>`<div class="item"><div class="thumb">${p.photo?`<img src="${p.photo}">`:esc(p.emoji||'📦')}</div>
+ <div class="grow"><b>${esc(p.nom)}</b><span class="muted">${fmt(p.prixVente)} • Stock ${p.quantite}</span></div>
+ <button class="btn small ${p.quantite<=0?'light':'green'}" ${p.quantite<=0?'disabled':''} onclick="addCart('${p.id}')">${p.quantite<=0?'Fini':'+ Ajouter'}</button></div>`).join('');
+}
+function filterProducts(q){document.getElementById('prodList').innerHTML=productList(q)}
+function addCart(id){let p=S.produits.find(x=>x.id===id);let l=cart.find(x=>x.id===id);if(l){if(l.qte>=p.quantite)return toast('Stock insuffisant');l.qte++}else cart.push({id,nom:p.nom,prix:p.prixVente,qte:1});renderCart();toast(p.nom+' ajouté')}
+function changeQty(id,d){let l=cart.find(x=>x.id===id);if(!l)return;l.qte+=d;if(l.qte<=0)cart=cart.filter(x=>x.id!==id);renderCart()}
+function cartTotals(){let brut=cart.reduce((a,l)=>a+l.prix*l.qte,0);let remise=Math.min(brut,num('remise'));let total=brut-remise;let paye=saleMode==='devis'?0:Math.min(total,num('paye'));return{brut,remise,total,paye,reste:total-paye}}
+function renderCart(){
+ let box=document.getElementById('cartBox');if(!box)return;
+ box.innerHTML=cart.length?cart.map(l=>`<div class="item"><div class="grow"><b>${esc(l.nom)}</b><span class="muted">${fmt(l.prix)} × ${l.qte} = ${fmt(l.prix*l.qte)}</span></div><div class="qty"><button onclick="changeQty('${l.id}',-1)">−</button><b>${l.qte}</b><button onclick="changeQty('${l.id}',1)">+</button></div></div>`).join(''):empty('🛒','Le panier est vide.');
+ let t=cartTotals();
+ document.getElementById('totals').innerHTML=`<div class="totalBox"><div><span>Sous-total</span><b>${fmt(t.brut)}</b></div><div><span>Remise</span><b>- ${fmt(t.remise)}</b></div><div class="grand"><span>Total</span><span>${fmt(t.total)}</span></div><div><span>Payé</span><b>${fmt(t.paye)}</b></div><div><span>Reste à payer</span><b>${fmt(t.reste)}</b></div></div>`;
+}
+function validateSale(){
+ if(!cart.length)return toast('Ajoutez au moins un produit');
+ let t=cartTotals(), cid=val('saleClient'), client=S.clients.find(c=>c.id===cid);
+ let type=saleMode==='facture'?'factures':'devis';
+ let doc={id:uid(),numero:(type==='factures'?'FAC-':'DEV-')+String(S.seq[type==='factures'?'facture':'devis']++).padStart(4,'0'),date:today(),clientId:cid,clientNom:client?client.nom:'Client comptant',clientTel:client?client.tel:'',lignes:JSON.parse(JSON.stringify(cart)),...t};
+ if(type==='factures'){doc.lignes.forEach(l=>{let p=S.produits.find(x=>x.id===l.id);if(p)p.quantite=Math.max(0,p.quantite-l.qte)})}
+ S[type].push(doc);cart=[];save();toast(doc.numero+' enregistré ✅');go(type);
+ setTimeout(()=>viewDoc(type,doc.id),150);
+}
 
-/* ===== Stock ===== */
-function vStock(){var p=editProduit||{};
- el('main').innerHTML='<h2>📦 Stock</h2><div class="card"><h3>'+(editProduit?'Modifier':'Ajouter')+' un produit</h3>'
- +'<input id="pNom" placeholder="Nom" value="'+esc(p.nom||'')+'">'
- +'<div class="flex"><input id="pRef" placeholder="Référence" value="'+esc(p.ref||'')+'"><input id="pCode" placeholder="Code-barres" value="'+esc(p.code||'')+'"></div>'
- +'<div class="flex"><input id="pCat" placeholder="Catégorie" value="'+esc(p.cat||'')+'"><input id="pFourn" placeholder="Fournisseur" value="'+esc(p.fourn||'')+'"></div>'
- +'<div class="flex"><input id="pAchat" type="number" placeholder="Prix achat" value="'+(p.achat||'')+'"><input id="pVente" type="number" placeholder="Prix vente" value="'+(p.vente||'')+'"></div>'
- +'<div class="flex"><input id="pQte" type="number" placeholder="Quantité" value="'+(p.qte!=null?p.qte:'')+'"><input id="pSeuil" type="number" placeholder="Seuil minimum" value="'+(p.seuil!=null?p.seuil:5)+'"></div>'
- +'<div class="flex"><select id="pEmoji"><option>📦</option><option>🍚</option><option>📱</option><option>👕</option><option>👟</option><option>🧼</option><option>💄</option><option>🎁</option></select>'
- +'<input id="pPhoto" type="file" accept="image/*"></div>'
- +'<button class="btn" onclick="saveProduit()">✅ Enregistrer</button>'
- +(editProduit?'<button class="btn2" style="width:100%" onclick="editProduit=null;go(\'stock\')">Annuler</button>':'')+'</div>'
- +'<div class="card"><h3>🚚 Approvisionnement / perte / retour</h3>'
- +'<select id="mProduit">'+DB.produits.filter(function(x){return !x.archive;}).map(function(x){return '<option value="'+x.id+'">'+esc(x.nom)+' (stock '+x.qte+')</option>';}).join('')+'</select>'
- +'<select id="mType"><option>Approvisionnement</option><option>Perte</option><option>Retour client</option><option>Produit endommagé</option><option>Inventaire (quantité réelle)</option></select>'
- +'<div class="flex"><input id="mQte" type="number" placeholder="Quantité"><input id="mCout" type="number" placeholder="Coût unitaire (appro.)"></div>'
- +'<select id="mFourn"><option value="">Fournisseur (appro.)</option>'+DB.fournisseurs.map(function(f){return '<option value="'+f.id+'">'+esc(f.nom)+'</option>';}).join('')+'</select>'
- +'<input id="mPaye" type="number" placeholder="Payé au fournisseur (vide = tout)">'
- +'<button class="btn" onclick="mouvement()">Valider le mouvement</button></div>'
- +'<input id="q" placeholder="🔍 Chercher un produit" oninput="listStock()"><div id="liste"></div>'
- +'<div class="card"><h3>Historique des mouvements</h3>'
- +(DB.mouvements.slice(0,15).map(function(m){return '<div class="item"><span>'+esc(m.produit)+' • '+m.type+'<br><span class="small">'+new Date(m.date).toLocaleString('fr-FR')+'</span></span><b>'+(m.qte>0?'+':'')+m.qte+'</b></div>';}).join('')||'Aucun mouvement')+'</div>';
- if(p.emoji)el('pEmoji').value=p.emoji;listStock();}
-function listStock(){var q=val('q').toLowerCase();
- el('liste').innerHTML=DB.produits.filter(function(p){return (p.nom+' '+p.ref+' '+p.code).toLowerCase().indexOf(q)>-1;}).map(function(p){
-  return '<div class="item"><span>'+p.emoji+' <b>'+esc(p.nom)+'</b> '+(p.archive?'<span class="badge b-rouge">Archivé</span>':'')
-  +'<br><span class="small">'+esc(p.ref)+' • '+esc(p.cat)+' • '+esc(p.fourn)+'</span>'
-  +'<br>Achat '+fmt(p.achat)+' • Vente '+fmt(p.vente)+'</span>'
-  +'<span style="text-align:right"><span class="badge '+(p.qte<=0?'b-rouge':p.qte<=p.seuil?'b-orange':'b-vert')+'">Stock '+p.qte+'</span><br>'
-  +'<button class="btn2" onclick="editP('+p.id+')">✏️</button> <button class="danger" onclick="archP('+p.id+')">🗄️</button></span></div>';}).join('');}
-function editP(id){editProduit=DB.produits.find(function(p){return p.id==id;});go('stock');}
-function archP(id){var p=DB.produits.find(function(x){return x.id==id;});p.archive=!p.archive;log((p.archive?'Archive ':'Réactive ')+p.nom);save();go('stock');}
-function saveProduit(){if(!val('pNom')){alert('Nom obligatoire');return;}
- var data={nom:val('pNom'),ref:val('pRef'),code:val('pCode'),cat:val('pCat'),fourn:val('pFourn'),
-  achat:num('pAchat'),vente:num('pVente'),qte:num('pQte'),seuil:num('pSeuil'),emoji:val('pEmoji')};
- var file=el('pPhoto').files[0];
- function finish(photo){data.photo=photo||(editProduit?editProduit.photo:'');
-  if(editProduit){Object.assign(editProduit,data);log('Produit modifié '+data.nom);}
-  else{data.id=uid();data.archive=false;DB.produits.push(data);log('Produit ajouté '+data.nom);}
-  editProduit=null;save();go('stock');}
- if(file){var r=new FileReader();r.onload=function(){finish(r.result);};r.readAsDataURL(file);}
- else finish('');}
-function mouvement(){var p=DB.produits.find(function(x){return x.id==+val('mProduit');});
- var type=val('mType'),q=num('mQte');if(!p||!q){alert('Produit et quantité obligatoires');return;}
- var delta=q;
- if(type=='Approvisionnement'){p.qte+=q;
-  var cout=num('mCout')||p.achat,total=cout*q;
-  var paye=val('mPaye')===''?total:num('mPaye');
-  DB.achats.push({id:uid(),date:new Date().toISOString(),fournisseurId:val('mFourn')?+val('mFourn'):null,
-   produitId:p.id,nom:p.nom,qte:q,cout:cout,total:total,paye:Math.min(paye,total)});}
- else if(type=='Retour client'){p.qte+=q;}
- else if(type.indexOf('Inventaire')==0){delta=q-p.qte;p.qte=q;}
- else{p.qte=Math.max(0,p.qte-q);delta=-q;}
- DB.mouvements.unshift({date:new Date().toISOString(),produit:p.nom,type:type,qte:delta});
- log(type+' '+p.nom+' '+delta);save();go('stock');}
+function vStock(){
+ let p=S.produits.find(x=>x.id===editProduct)||{};
+ return `${title('Stock','Ajoutez et suivez tous vos produits.')}
+ <div class="card"><h3>${editProduct?'✏️ Modifier le produit':'➕ Nouveau produit'}</h3>
+  <label>Nom du produit *</label><input id="pNom" value="${esc(p.nom||'')}" placeholder="Ex : Riz 25kg">
+  <div class="row"><div><label>Référence</label><input id="pRef" value="${esc(p.ref||'')}"></div>
+  <div><label>Code-barres</label><input id="pCode" value="${esc(p.code||'')}"></div></div>
+  <div class="row"><div><label>Catégorie</label><input id="pCat" value="${esc(p.categorie||'')}" placeholder="Ex : Alimentation"></div>
+  <div><label>Fournisseur</label><input id="pFourn" value="${esc(p.fournisseur||'')}"></div></div>
+  <div class="row"><div><label>Prix d’achat</label><input id="pAchat" type="number" inputmode="numeric" value="${p.prixAchat||''}"></div>
+  <div><label>Prix de vente *</label><input id="pVente" type="number" inputmode="numeric" value="${p.prixVente||''}"></div></div>
+  <div class="row"><div><label>Quantité</label><input id="pQte" type="number" inputmode="numeric" value="${p.quantite??''}"></div>
+  <div><label>Seuil minimum</label><input id="pSeuil" type="number" inputmode="numeric" value="${p.seuil??5}"></div></div>
+  <div class="row"><div><label>Emoji</label><input id="pEmoji" value="${esc(p.emoji||'📦')}"></div>
+  <div><label>Photo du produit</label><input type="file" accept="image/*" onchange="readImage(this,'photo')"></div></div>
+  <div id="photoPrev">${(tempPhoto||p.photo)?`<div class="logoPreview"><img src="${tempPhoto||p.photo}"></div>`:''}</div>
+  <button class="btn full" onclick="saveProduct()">✅ Enregistrer le produit</button>
+  ${editProduct?`<button class="btn light full" onclick="editProduct=null;tempPhoto='';render()">Annuler la modification</button>`:''}
+ </div>
+ <div class="card"><h3>Mes produits (${S.produits.length})</h3>
+ <input placeholder="Rechercher..." oninput="document.getElementById('stockList').innerHTML=stockList(this.value)">
+ <div id="stockList">${stockList('')}</div></div>`;
+}
+function stockList(q){q=q.toLowerCase();let l=S.produits.filter(p=>(p.nom+' '+p.ref+' '+p.code).toLowerCase().includes(q));
+ return l.length?l.map(p=>`<div class="item"><div class="thumb">${p.photo?`<img src="${p.photo}">`:esc(p.emoji||'📦')}</div><div class="grow"><b>${esc(p.nom)}</b><span class="muted">${fmt(p.prixVente)} • Stock ${p.quantite} ${p.quantite<=p.seuil?'• ⚠️ faible':''}</span></div><button class="btn small light" onclick="editProduct='${p.id}';tempPhoto='';render();scrollTo(0,0)">Modifier</button><button class="btn small red" onclick="delProduct('${p.id}')">Supprimer</button></div>`).join(''):empty('📦','Aucun produit pour le moment.')}
+function saveProduct(){
+ if(!val('pNom')||!num('pVente'))return toast('Nom et prix de vente obligatoires');
+ let old=S.produits.find(x=>x.id===editProduct);
+ let p={id:editProduct||uid(),nom:val('pNom'),ref:val('pRef'),code:val('pCode'),categorie:val('pCat'),fournisseur:val('pFourn'),prixAchat:num('pAchat'),prixVente:num('pVente'),quantite:num('pQte'),seuil:num('pSeuil'),emoji:val('pEmoji')||'📦',photo:tempPhoto||old?.photo||''};
+ if(old)Object.assign(old,p);else S.produits.push(p);
+ editProduct=null;tempPhoto='';save();render();toast('Produit enregistré ✅');
+}
+function delProduct(id){if(confirm('Supprimer ce produit ?')){S.produits=S.produits.filter(x=>x.id!==id);save();render()}}
 
-/* ===== Dettes ===== */
-function vDettes(){var parClient={};
- DB.ventes.forEach(function(v){if(v.clientId&&resteVente(v)>0)parClient[v.clientId]=(parClient[v.clientId]||0)+resteVente(v);});
- el('main').innerHTML='<h2>💳 Dettes</h2><div class="grid">'
- +kpi('👥 Dettes clients (on te doit)',fmt(detteClients()),'rouge')
- +kpi('🏭 Dettes fournisseurs (tu dois)',fmt(detteFourn()),'orange')+'</div>'
- +'<div class="card"><h3>👥 Clients qui doivent</h3>'
- +(Object.keys(parClient).map(function(id){var c=DB.clients.find(function(x){return x.id==id;});
-   return '<div class="item"><span><b>'+esc(clientNom(+id))+'</b>'
-   +(c&&c.tel?'<br><span class="small">'+esc(c.tel)+'</span>':'')
-   +'<div class="actions">'+boutonAppel(c?c.tel:'')
-   +(c&&c.tel?'<button class="btn2 wa" onclick="rappelerDette('+id+')">💬 Rappeler</button>':'')
-   +'<button class="btn2" onclick="payerClient('+id+')">💵 Payer</button></div></span>'
-   +'<b class="rouge">'+fmt(parClient[id])+'</b></div>';}).join('')||'<p class="small">✅ Aucune dette client</p>')+'</div>'
- +'<div class="card"><h3>🏭 Fournisseurs à payer</h3>'
- +(DB.achats.filter(function(a){return resteAchat(a)>0;}).map(function(a){
-   var f=DB.fournisseurs.find(function(x){return x.id==a.fournisseurId;});
-   return '<div class="item"><span><b>'+esc(fournNom(a.fournisseurId))+'</b><br><span class="small">'+esc(a.nom)+' • '+new Date(a.date).toLocaleDateString('fr-FR')+'</span>'
-   +'<div class="actions">'+boutonAppel(f?f.tel:'')
-   +(f&&f.tel?'<button class="btn2 wa" onclick="whatsappFournisseur('+a.fournisseurId+')">💬 WhatsApp</button>':'')
-   +'<button class="btn2" onclick="payerFourn('+a.id+')">💵 Payer</button></div></span>'
-   +'<b class="orange">'+fmt(resteAchat(a))+'</b></div>';}).join('')||'<p class="small">✅ Aucune dette fournisseur</p>')+'</div>';}
-function rappelerDette(clientId){var c=DB.clients.find(function(x){return x.id==clientId;});
- ouvrirWhatsApp(c?c.tel:'',texteDette(clientId));}
-function whatsappFournisseur(id){var f=DB.fournisseurs.find(function(x){return x.id==id;});
- if(!f)return;
- var dette=DB.achats.filter(function(a){return a.fournisseurId==id;})
-  .reduce(function(s,a){return s+resteAchat(a);},0);
- ouvrirWhatsApp(f.tel,'Bonjour '+f.nom+', ici '+DB.entreprise.nom+'.\n'
-  +(dette>0?'Concernant notre solde de '+fmt(dette)+', nous vous contactons pour le règlement.':'Nous vous contactons pour une commande.'));}
-function payerClient(id){var m=+prompt('Montant reçu du client ?');if(!m)return;
- DB.ventes.filter(function(v){return v.clientId==id&&resteVente(v)>0;})
- .sort(function(a,b){return new Date(a.date)-new Date(b.date);})
- .forEach(function(v){var x=Math.min(m,resteVente(v));v.paye+=x;m-=x;});
- log('Paiement dette client '+clientNom(id));save();go('dettes');}
-function payerFourn(id){var a=DB.achats.find(function(x){return x.id==id;});
- var m=+prompt('Montant payé au fournisseur ? Reste : '+fmt(resteAchat(a)));if(!m)return;
- a.paye+=Math.min(m,resteAchat(a));log('Paiement fournisseur '+fournNom(a.fournisseurId));save();go('dettes');}
+function vDettes(){
+ let list=S.factures.filter(x=>x.total-x.paye>0);
+ let total=list.reduce((a,x)=>a+x.total-x.paye,0);
+ return `${title('Dettes','Clients qui doivent encore payer.')}
+ <div class="stat" style="margin-bottom:16px"><div class="ic">💳</div><b>${fmt(total)}</b><span>Total à encaisser</span></div>
+ <div class="card">${list.length?list.map(x=>`<div class="item"><div class="thumb">💳</div><div class="grow"><b>${esc(x.clientNom)}</b><span class="muted">${x.numero} • Reste ${fmt(x.total-x.paye)}</span></div><button class="btn small green" onclick="payDebt('${x.id}')">Encaisser</button>${x.clientTel?`<button class="btn small light" onclick="whatsDebt('${x.id}')">WhatsApp</button>`:''}</div>`).join(''):empty('✅','Aucune dette. Tout est payé.')}</div>`;
+}
+function payDebt(id){let x=S.factures.find(f=>f.id===id);let reste=x.total-x.paye;let m=Number(prompt('Montant encaissé (reste '+fmt(reste)+')',reste));if(!m||m<=0)return;x.paye+=Math.min(m,reste);save();render();toast('Paiement enregistré ✅')}
+function whatsDebt(id){let x=S.factures.find(f=>f.id===id);openWhats(x.clientTel,`Bonjour ${x.clientNom}, rappel pour la facture ${x.numero}. Reste à payer : ${fmt(x.total-x.paye)}. Merci. ${S.entreprise.nom}`)}
 
-/* ===== Factures, devis, reçus ===== */
-function statut(v){return resteVente(v)<=0?'<span class="badge b-vert">Payée</span>':
- v.paye>0?'<span class="badge b-orange">Partielle</span>':'<span class="badge b-rouge">Impayée</span>';}
-function vFactures(){el('main').innerHTML='<h2>🧾 Factures et reçus</h2>'
- +(DB.ventes.length?DB.ventes.slice().reverse().map(function(v){
-  var c=DB.clients.find(function(x){return x.id==v.clientId;});
-  return '<div class="item"><span><b>'+v.num+'</b> '+statut(v)+'<br>'+esc(clientNom(v.clientId))
-  +'<br><span class="small">'+new Date(v.date).toLocaleString('fr-FR')+' • '+esc(v.mode)+'</span>'
-  +'<br>Total '+fmt(v.total)+' • Payé '+fmt(v.paye)+' • Reste <b>'+fmt(resteVente(v))+'</b>'
-  +'<div class="actions"><button class="btn2" onclick="voirFacture('+v.id+')">👁️ PDF</button>'
-  +'<button class="btn2 wa" onclick="partagerFacture('+v.id+')">💬 Facture</button>'
-  +(v.paye>0?'<button class="btn2 wa" onclick="partagerRecu('+v.id+')">✅ Reçu</button>':'')
-  +boutonAppel(c?c.tel:'')+'</div></span></div>';}).join('')
-  :'<div class="card empty">🧾 Aucune facture pour le moment.<br>Ta première vente se fait dans <b>Caisse</b>.</div>')
- +'<div class="card"><h3>📄 Nouveau devis / bon de commande</h3>'
- +'<select id="dClient"><option value="">Client comptant</option>'+DB.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join('')+'</select>'
- +'<select id="dProduit">'+DB.produits.filter(function(p){return !p.archive;}).map(function(p){return '<option value="'+p.id+'">'+esc(p.nom)+' — '+fmt(p.vente)+'</option>';}).join('')+'</select>'
- +'<input id="dQte" type="number" value="1" placeholder="Quantité">'
- +'<button class="btn" onclick="creerDevis()">Créer le devis</button>'
- +(DB.devis.length?DB.devis.slice().reverse().map(function(d){
-   var c=DB.clients.find(function(x){return x.id==d.clientId;});
-   return '<div class="item"><span><b>'+d.num+'</b> • '+esc(clientNom(d.clientId))
-   +'<br>'+esc(d.nom)+' x'+d.qte+'<br><span class="small">'+new Date(d.date).toLocaleDateString('fr-FR')+'</span>'
-   +'<div class="actions"><button class="btn2" onclick="voirDevis('+d.id+')">👁️ PDF</button>'
-   +'<button class="btn2 wa" onclick="partagerDevis('+d.id+')">💬 Devis</button>'
-   +boutonAppel(c?c.tel:'')+'</div></span><b>'+fmt(d.total)+'</b></div>';}).join('')
-  :'<p class="small">Aucun devis pour le moment.</p>')
- +'</div>';}
-function enteteFacture(){var e=DB.entreprise;var lignes=[];
- var adr=[e.adresse,e.ville,e.pays].filter(Boolean).join(', ');if(adr)lignes.push(adr);
- if(e.tel)lignes.push('Tél : '+e.tel);
- if(e.whatsapp)lignes.push('WhatsApp : '+e.whatsapp);
- if(e.email)lignes.push('E-mail : '+e.email);
- if(e.site)lignes.push(e.site);
- var legal=[e.rccm?'RCCM : '+e.rccm:'',e.nif?'NIF : '+e.nif:''].filter(Boolean).join(' • ');
- if(legal)lignes.push(legal);
- return '<div style="text-align:center;border-bottom:3px solid #0b5ed7;padding-bottom:14px;margin-bottom:18px">'
- +'<div style="font-size:36px">'+esc(e.logo||'🏢')+'</div>'
- +'<h1 style="margin:4px 0;color:#071a33">'+esc(e.nom)+'</h1>'
- +(e.slogan?'<div style="color:#0b5ed7;font-weight:bold;margin-bottom:6px">'+esc(e.slogan)+'</div>':'')
- +lignes.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>';}
-function factureHTML(v){var c=DB.clients.find(function(x){return x.id==v.clientId;});
- return '<html><head><meta charset="utf-8"><title>'+v.num+'</title></head><body style="font-family:Arial;padding:30px;color:#0f1f38">'
- +enteteFacture()
- +'<h2>Facture '+v.num+'</h2><p><b>Client :</b> '+esc(clientNom(v.clientId))
- +(c&&c.tel?'<br>Tél client : '+esc(c.tel):'')
- +(c&&c.adresse?'<br>Adresse client : '+esc(c.adresse):'')
- +'<br>Date : '+new Date(v.date).toLocaleString('fr-FR')+'<br>Paiement : '+esc(v.mode)+'</p>'
- +'<table border="1" cellspacing="0" cellpadding="8" width="100%" style="border-collapse:collapse"><tr style="background:#e9eff7"><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>'
- +v.items.map(function(i){return '<tr><td>'+esc(i.nom)+'</td><td>'+fmt(i.prix)+'</td><td>'+i.qte+'</td><td>'+fmt(i.prix*i.qte)+'</td></tr>';}).join('')
- +'</table><p>Remise : '+v.remise+'% • Taxe : '+v.taxe+'%</p><h3>Total : '+fmt(v.total)+'</h3>'
- +'<p>Payé : '+fmt(v.paye)+'<br>Reste : '+fmt(resteVente(v))+'</p>'
- +'<p style="text-align:center;margin-top:26px">'+esc(DB.entreprise.pied||'Merci de votre confiance.')+'</p>'
- +'<p style="margin-top:48px;text-align:right">Signature / Cachet<br><br>__________________</p></body></html>';}
-function voirFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});
- var w=window.open('','_blank');w.document.write(factureHTML(v));w.document.close();
- setTimeout(function(){w.print();},500);}
-function partagerFacture(id){var v=DB.ventes.find(function(x){return x.id==id;});
- var c=DB.clients.find(function(x){return x.id==v.clientId;});
- ouvrirWhatsApp(c?c.tel:'',texteFacture(v));}
-function partagerRecu(id){var v=DB.ventes.find(function(x){return x.id==id;});
- var c=DB.clients.find(function(x){return x.id==v.clientId;});
- ouvrirWhatsApp(c?c.tel:'',texteRecu(v));}
-function devisHTML(d){var c=DB.clients.find(function(x){return x.id==d.clientId;});
- var prix=d.prix||(d.qte?Math.round(d.total/d.qte):d.total);
- return '<html><head><meta charset="utf-8"><title>'+d.num+'</title></head><body style="font-family:Arial;padding:30px;color:#0f1f38">'
- +enteteFacture()
- +'<h2>Devis '+d.num+'</h2><p><b>Client :</b> '+esc(clientNom(d.clientId))
- +(c&&c.tel?'<br>Tél client : '+esc(c.tel):'')
- +'<br>Date : '+new Date(d.date).toLocaleDateString('fr-FR')+'</p>'
- +'<table border="1" cellspacing="0" cellpadding="8" width="100%" style="border-collapse:collapse"><tr style="background:#e9eff7"><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>'
- +'<tr><td>'+esc(d.nom)+'</td><td>'+fmt(prix)+'</td><td>'+d.qte+'</td><td>'+fmt(d.total)+'</td></tr></table>'
- +'<h3>Total du devis : '+fmt(d.total)+'</h3>'
- +'<p style="text-align:center;margin-top:26px">'+esc(DB.entreprise.pied||'Merci de votre confiance.')+'</p>'
- +'<p style="margin-top:48px;text-align:right">Signature / Cachet<br><br>__________________</p></body></html>';}
-function voirDevis(id){var d=DB.devis.find(function(x){return x.id==id;});
- var w=window.open('','_blank');w.document.write(devisHTML(d));w.document.close();
- setTimeout(function(){w.print();},500);}
-function partagerDevis(id){var d=DB.devis.find(function(x){return x.id==id;});
- var c=DB.clients.find(function(x){return x.id==d.clientId;});
- ouvrirWhatsApp(c?c.tel:'',texteDevis(d));}
-function creerDevis(){var p=DB.produits.find(function(x){return x.id==+val('dProduit');});
- if(!p){alert('Ajoute d’abord un produit dans Stock');return;}
- var q=num('dQte')||1;
- var d={id:uid(),num:'DEV-'+String(DB.compteurDevis++).padStart(4,'0'),
-  clientId:val('dClient')?+val('dClient'):null,produitId:p.id,nom:p.nom,
-  prix:p.vente,qte:q,total:p.vente*q,date:new Date().toISOString()};
- DB.devis.push(d);log('Devis '+d.num+' créé');save();go('factures');
- if(confirm('✅ Devis '+d.num+' créé\nTotal : '+fmt(d.total)+'\n\nEnvoyer au client sur WhatsApp ?'))partagerDevis(d.id);}
-/* ===== Clients / Fournisseurs ===== */
-function vClients(){var c=editClient||{};
- el('main').innerHTML='<h2>👥 Clients</h2><div class="card"><h3>'+(editClient?'Modifier':'Ajouter')+' un client</h3>'
- +'<input id="cNom" placeholder="Nom complet" value="'+esc(c.nom||'')+'">'
- +'<input id="cTel" placeholder="Téléphone" value="'+esc(c.tel||'')+'">'
- +'<input id="cAdr" placeholder="Adresse" value="'+esc(c.adresse||'')+'">'
- +'<input id="cEmail" placeholder="E-mail" value="'+esc(c.email||'')+'">'
- +'<button class="btn" onclick="saveClient()">✅ Enregistrer</button></div>'
- +'<input id="q" placeholder="🔍 Chercher un client" oninput="listClients()"><div id="liste"></div>';
- listClients();}
-function listClients(){var q=val('q').toLowerCase();
- var liste=DB.clients.filter(function(c){return (c.nom+' '+c.tel).toLowerCase().indexOf(q)>-1;});
- el('liste').innerHTML=liste.length?liste.map(function(c){
-  var vs=DB.ventes.filter(function(v){return v.clientId==c.id;});
-  var total=vs.reduce(function(s,v){return s+v.total;},0);
-  var dette=vs.reduce(function(s,v){return s+resteVente(v);},0);
-  var txt=dette>0?texteDette(c.id):'Bonjour '+c.nom+', ici '+DB.entreprise.nom+'.';
-  return '<div class="item"><span><b>'+esc(c.nom)+'</b><br><span class="small">'+esc(c.tel)+(c.adresse?' • '+esc(c.adresse):'')+'</span>'
-  +'<br>Achats '+fmt(total)+' • Dette <b class="'+(dette?'rouge':'vert')+'">'+fmt(dette)+'</b>'
-  +'<div class="actions">'+boutonsContact(c.tel,txt)
-  +'<button class="btn2" onclick="editC('+c.id+')">✏️ Modifier</button></div></span></div>';}).join('')
- :'<div class="card empty">👥 Aucun client pour le moment.<br>Ajoute ton premier client ci-dessus, avec son numéro pour l’appeler et lui écrire sur WhatsApp.</div>';}
-function editC(id){editClient=DB.clients.find(function(c){return c.id==id;});go('clients');}
-function saveClient(){if(!val('cNom')){alert('Nom obligatoire');return;}
- var d={nom:val('cNom'),tel:val('cTel'),adresse:val('cAdr'),email:val('cEmail')};
- if(editClient)Object.assign(editClient,d);else{d.id=uid();DB.clients.push(d);}
- editClient=null;log('Client enregistré '+d.nom);save();go('clients');}
-function vFourn(){var f=editFourn||{};
- el('main').innerHTML='<h2>🏭 Fournisseurs</h2><div class="card"><h3>'+(editFourn?'Modifier':'Ajouter')+' un fournisseur</h3>'
- +'<input id="fNom" placeholder="Nom" value="'+esc(f.nom||'')+'">'
- +'<input id="fTel" placeholder="Téléphone" value="'+esc(f.tel||'')+'">'
- +'<input id="fAdr" placeholder="Adresse" value="'+esc(f.adresse||'')+'">'
- +'<input id="fEmail" placeholder="E-mail" value="'+esc(f.email||'')+'">'
- +'<button class="btn" onclick="saveFourn()">✅ Enregistrer</button></div>'
- +DB.fournisseurs.map(function(x){
-  var ach=DB.achats.filter(function(a){return a.fournisseurId==x.id;});
-  var dette=ach.reduce(function(s,a){return s+resteAchat(a);},0);
-  return '<div class="item"><span><b>'+esc(x.nom)+'</b><br><span class="small">'+esc(x.tel)+(x.adresse?' • '+esc(x.adresse):'')+'</span>'
-  +'<br>Commandes : '+ach.length+' • Dette <b class="orange">'+fmt(dette)+'</b>'
-  +'<div class="actions">'+boutonAppel(x.tel)
-  +(x.tel?'<button class="btn2 wa" onclick="whatsappFournisseur('+x.id+')">💬 WhatsApp</button>':'')
-  +'<button class="btn2" onclick="editF('+x.id+')">✏️ Modifier</button></div></span></div>';}).join('')
- +(!DB.fournisseurs.length?'<div class="card empty">🏭 Aucun fournisseur pour le moment.</div>':'')
- +'<p class="small">Les commandes et livraisons se font dans Stock → Approvisionnement.</p>';}
-function editF(id){editFourn=DB.fournisseurs.find(function(f){return f.id==id;});go('fournisseurs');}
-function saveFourn(){if(!val('fNom')){alert('Nom obligatoire');return;}
- var d={nom:val('fNom'),tel:val('fTel'),adresse:val('fAdr'),email:val('fEmail')};
- if(editFourn)Object.assign(editFourn,d);else{d.id=uid();DB.fournisseurs.push(d);}
- editFourn=null;save();go('fournisseurs');}
+function vPlus(){
+ const items=[['clients','👥','Clients','Noms, téléphones, WhatsApp'],['factures','🧾','Factures','Voir, imprimer, partager'],['devis','📄','Devis','Voir, imprimer, partager'],['entreprise','🏢','Mon entreprise','Logo, nom, coordonnées'],['sauvegarde','💾','Sauvegarde','Protéger vos données'],['securite','🔐','Sécurité','Changer le mot de passe']];
+ return `${title('Plus','Toutes les autres parties de BPM.')}<div class="menuGrid">${items.map(i=>`<button class="menuBtn" onclick="go('${i[0]}')"><span>${i[1]}</span><b>${i[2]}</b><small>${i[3]}</small></button>`).join('')}</div>`;
+}
 
-/* ===== Finances ===== */
-function vDepenses(){el('main').innerHTML='<h2>💰 Dépenses et bénéfices</h2><div class="grid">'
- +kpi('✅ Recettes encaissées',fmt(encaisse('tout')),'vert')
- +kpi('💸 Dépenses',fmt(depensesTotal('tout')),'rouge')
- +kpi('📈 Marge brute',fmt(beneficeBrut('tout')),'vert')
- +kpi('🧮 Bénéfice net estimé',fmt(beneficeBrut('tout')-depensesTotal('tout')),'vert')+'</div>'
- +'<p class="small">Les ventes à crédit ne sont pas comptées comme argent encaissé.</p>'
- +'<div class="card"><h3>Ajouter une dépense</h3>'
- +'<select id="depCat"><option>Loyer</option><option>Salaires</option><option>Transport</option><option>Électricité</option><option>Internet</option><option>Achats de marchandises</option><option>Entretien</option><option>Autre</option></select>'
- +'<input id="depMontant" type="number" placeholder="Montant">'
- +'<input id="depNote" placeholder="Note">'
- +'<button class="btn" onclick="addDepense()">✅ Enregistrer la dépense</button></div>'
- +DB.depenses.slice().reverse().map(function(d){
-  return '<div class="item"><span><b>'+esc(d.cat)+'</b> '+esc(d.note)+'<br><span class="small">'+new Date(d.date).toLocaleDateString('fr-FR')+'</span></span><b class="rouge">-'+fmt(d.montant)+'</b></div>';}).join('');}
-function addDepense(){if(!num('depMontant')){alert('Montant obligatoire');return;}
- DB.depenses.push({id:uid(),date:new Date().toISOString(),cat:val('depCat'),montant:num('depMontant'),note:val('depNote')});
- log('Dépense '+val('depCat'));save();go('depenses');}
+function vClients(){
+ let c=S.clients.find(x=>x.id===editClient)||{};
+ return `${title('Clients','Vos clients et leurs contacts.')}
+ <div class="card"><h3>${editClient?'✏️ Modifier':'➕ Nouveau client'}</h3>
+ <label>Nom complet *</label><input id="cNom" value="${esc(c.nom||'')}">
+ <label>Téléphone WhatsApp</label><input id="cTel" inputmode="tel" value="${esc(c.tel||'')}" placeholder="Ex : 70 00 00 00">
+ <label>Adresse</label><input id="cAdr" value="${esc(c.adresse||'')}">
+ <label>E-mail</label><input id="cEmail" type="email" value="${esc(c.email||'')}">
+ <button class="btn full" onclick="saveClient()">✅ Enregistrer le client</button>
+ ${editClient?`<button class="btn light full" onclick="editClient=null;render()">Annuler</button>`:''}</div>
+ <div class="card"><h3>Mes clients (${S.clients.length})</h3>${S.clients.length?S.clients.map(c=>`<div class="item"><div class="thumb">👤</div><div class="grow"><b>${esc(c.nom)}</b><span class="muted">${esc(c.tel||'Sans téléphone')} ${c.adresse?'• '+esc(c.adresse):''}</span></div>${c.tel?`<a class="btn small green" href="https://wa.me/${cleanTel(c.tel)}" target="_blank">WhatsApp</a><a class="btn small light" href="tel:${esc(c.tel)}">Appeler</a>`:''}<button class="btn small light" onclick="editClient='${c.id}';render();scrollTo(0,0)">Modifier</button></div>`).join(''):empty('👥','Aucun client pour le moment.')}</div>`;
+}
+function saveClient(){if(!val('cNom'))return toast('Nom du client obligatoire');let old=S.clients.find(x=>x.id===editClient);let c={id:editClient||uid(),nom:val('cNom'),tel:val('cTel'),adresse:val('cAdr'),email:val('cEmail')};if(old)Object.assign(old,c);else S.clients.push(c);editClient=null;save();render();toast('Client enregistré ✅')}
 
-/* ===== Rapports ===== */
-function vRapports(){var periodes=[['jour','Journalier'],['semaine','Hebdomadaire'],['mois','Mensuel'],['annee','Annuel'],['tout','Total']];
- var parVendeur={};DB.ventes.forEach(function(v){parVendeur[v.vendeur]=(parVendeur[v.vendeur]||0)+v.total;});
- el('main').innerHTML='<h2>📈 Rapports</h2><div class="card"><table>'
- +'<tr><th>Période</th><th>Ventes</th><th>Encaissé</th><th>Bénéfice brut</th><th>Dépenses</th><th>Net</th></tr>'
- +periodes.map(function(p){return '<tr><td><b>'+p[1]+'</b></td><td>'+fmt(ca(p[0]))+'</td><td>'+fmt(encaisse(p[0]))+'</td><td>'+fmt(beneficeBrut(p[0]))+'</td><td>'+fmt(depensesTotal(p[0]))+'</td><td><b>'+fmt(beneficeBrut(p[0])-depensesTotal(p[0]))+'</b></td></tr>';}).join('')
- +'</table></div><div class="grid">'
- +kpi('👥 Dettes clients',fmt(detteClients()),'rouge')+kpi('🏭 Dettes fournisseurs',fmt(detteFourn()),'orange')
- +kpi('📦 Valeur du stock',fmt(valeurStock()))+kpi('🧾 Nombre de ventes',DB.ventes.length)+'</div>'
- +'<div class="card"><h3>Performance des employés</h3>'
- +Object.keys(parVendeur).map(function(k){return '<div class="item"><span>'+esc(k)+'</span><b>'+fmt(parVendeur[k])+'</b></div>';}).join('')+'</div>'
- +'<button class="btn noprint" onclick="exportCSV()">📥 Exporter les ventes (Excel / CSV)</button>'
- +'<button class="btn2 noprint" style="width:100%" onclick="window.print()">🖨️ Imprimer / PDF</button>';}
-function download(nom,contenu,type){var a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([contenu],{type:type}));a.download=nom;a.click();}
-function exportCSV(){var csv='Facture;Date;Client;Vendeur;Paiement;Total;Paye;Reste\n'
- +DB.ventes.map(function(v){return [v.num,new Date(v.date).toLocaleString('fr-FR'),clientNom(v.clientId),v.vendeur,v.mode,v.total,v.paye,resteVente(v)].join(';');}).join('\n');
- download('ventes.csv','\ufeff'+csv,'text/csv');}
+function docItem(x,type){let reste=x.total-x.paye;return `<div class="item"><div class="thumb">${type==='factures'?'🧾':'📄'}</div><div class="grow"><b>${x.numero} • ${esc(x.clientNom)}</b><span class="muted">${x.date} • ${fmt(x.total)} ${type==='factures'?(reste>0?'• Reste '+fmt(reste):'• Payé') :''}</span></div><span class="badge ${reste>0&&type==='factures'?'warn':'ok'}">${type==='devis'?'Devis':reste>0?'À payer':'Payé'}</span><button class="btn small" onclick="viewDoc('${type}','${x.id}')">Voir</button></div>`}
+function vDocs(type){let list=[...S[type]].reverse();return `${title(type==='factures'?'Factures':'Devis','Touchez Voir pour imprimer ou envoyer sur WhatsApp.')}<div class="card">${list.length?list.map(x=>docItem(x,type)).join(''):empty(type==='factures'?'🧾':'📄','Aucun document pour le moment.','Aller à la Caisse',"go('caisse',false)")}</div>`}
 
-/* ===== Alertes, utilisateurs, paramètres ===== */
-function vAlertes(){var a=alertes();
- el('main').innerHTML='<h2>🔔 Alertes</h2>'
- +(a.map(function(x){return '<div class="item"><span>'+esc(x.m)+'</span><span class="badge b-'+x.t+'">!</span></div>';}).join('')||'<div class="card">✅ Aucune alerte</div>')
- +'<div class="card"><h3>Journal d\'activité</h3>'
- +DB.journal.slice(0,30).map(function(j){return '<div class="item"><span>'+esc(j.action)+'<br><span class="small">'+esc(j.user)+' • '+new Date(j.date).toLocaleString('fr-FR')+'</span></span></div>';}).join('')+'</div>';}
-function vUsers(){el('main').innerHTML='<h2>👤 Utilisateurs et employés</h2>'
- +'<div class="card"><h3>🔑 Changer mon mot de passe</h3><input id="mdpActuel" type="password" placeholder="Mot de passe actuel"><input id="mdpNouveau" type="password" placeholder="Nouveau mot de passe"><input id="mdpConfirme" type="password" placeholder="Confirmer le nouveau mot de passe"><button class="btn" onclick="changerMonMdp()">✅ Modifier mon mot de passe</button></div>'
- +'<div class="card"><h3>Ajouter un utilisateur</h3>'
- +'<input id="uNom" placeholder="Nom"><input id="uLogin" placeholder="Identifiant">'
- +'<input id="uPass" type="password" placeholder="Mot de passe">'
- +'<select id="uRole"><option value="admin">Administrateur</option><option value="gestionnaire">Gestionnaire</option><option value="caissier">Caissier</option><option value="vendeur">Vendeur</option></select>'
- +'<button class="btn" onclick="addUser()">✅ Créer le compte</button></div>'
- +DB.users.map(function(u){return '<div class="item"><span><b>'+esc(u.nom)+'</b><br><span class="small">'+esc(u.login)+'</span></span><span class="badge b-bleu">'+u.role+'</span> <button onclick="resetMdp('+u.id+')">🔑 Mot de passe</button></div>';}).join('');}
-function addUser(){if(!val('uLogin')||!val('uPass')){alert('Identifiant et mot de passe obligatoires');return;}
- DB.users.push({id:uid(),nom:val('uNom')||val('uLogin'),login:val('uLogin'),pass:val('uPass'),role:val('uRole'),doitChanger:true});
- log('Utilisateur créé '+val('uLogin'));save();go('users');}
-function champEntreprise(id,label,value,type,placeholder){
- return '<label>'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" placeholder="'+(placeholder||'')+'" value="'+esc(value||'')+'" oninput="apercuEntreprise()">';}
-function apercuEntreprise(){var box=el('apercuFacture');if(!box)return;
- var adr=[val('eAdr'),val('eVille'),val('ePays')].filter(Boolean).join(', ');
- var legal=[val('eRccm')?'RCCM : '+val('eRccm'):'',val('eNif')?'NIF : '+val('eNif'):''].filter(Boolean).join(' • ');
- var lignes=[adr,val('eTel')?'Tél : '+val('eTel'):'',val('eWhatsapp')?'WhatsApp : '+val('eWhatsapp'):'',
-  val('eEmail')?'E-mail : '+val('eEmail'):'',val('eSite'),legal].filter(Boolean);
- box.innerHTML='<div style="text-align:center;border-bottom:3px solid #0b5ed7;padding-bottom:12px">'
- +'<div style="font-size:36px">'+esc(val('eLogo')||'🏢')+'</div>'
- +'<h3 style="margin:4px 0;color:#071a33">'+esc(val('eNom')||'Nom de l’entreprise')+'</h3>'
- +(val('eSlogan')?'<div class="small"><b>'+esc(val('eSlogan'))+'</b></div>':'')
- +lignes.map(function(l){return '<div class="small">'+esc(l)+'</div>';}).join('')
- +'</div><p class="small" style="text-align:center">'+esc(val('ePied')||'Merci de votre confiance.')+'</p>';}
-function vParams(){var e=DB.entreprise;
- el('main').innerHTML='<h2>⚙️ Paramètres</h2>'
- +'<div class="card"><h3>🏢 Mon entreprise</h3>'
- +'<p class="small">Le PDG saisit ces informations une seule fois. Elles s’affichent automatiquement en haut des factures, des reçus et des messages WhatsApp.</p>'
- +champEntreprise('eNom','Nom de l’entreprise *',e.nom,'text','Ex : DT Commerce')
- +champEntreprise('eSlogan','Slogan / activité',e.slogan,'text','Ex : Vente en gros et détail')
- +champEntreprise('eLogo','Logo (emoji)',e.logo,'text','🏢')
- +'</div><div class="card"><h3>📍 Coordonnées</h3>'
- +champEntreprise('eAdr','Adresse',e.adresse,'text','Ex : Grand Marché, Rue 12')
- +'<div class="flex"><div>'+champEntreprise('eVille','Ville',e.ville,'text','Bamako')+'</div>'
- +'<div>'+champEntreprise('ePays','Pays',e.pays,'text','Mali')+'</div></div>'
- +champEntreprise('eTel','Numéro de téléphone',e.tel,'tel','Ex : +223 70 00 00 00')
- +champEntreprise('eWhatsapp','Numéro WhatsApp',e.whatsapp,'tel','Ex : +223 70 00 00 00')
- +champEntreprise('eEmail','E-mail',e.email,'email','Ex : contact@entreprise.ml')
- +champEntreprise('eSite','Site web / page Facebook',e.site,'text','Ex : www.entreprise.ml')
- +'</div><div class="card"><h3>🧾 Informations de facture</h3>'
- +'<div class="flex"><div>'+champEntreprise('eRccm','RCCM',e.rccm,'text','N° RCCM')+'</div>'
- +'<div>'+champEntreprise('eNif','NIF',e.nif,'text','N° NIF')+'</div></div>'
- +'<div class="flex"><div>'+champEntreprise('eDevise','Devise',e.devise,'text','FCFA')+'</div>'
- +'<div><label>Taxe par défaut %</label><input id="eTaxe" type="number" value="'+(e.taxe||0)+'"></div></div>'
- +champEntreprise('ePied','Message en bas de la facture',e.pied,'text','Merci de votre confiance.')
- +'<button class="btn" onclick="saveParams()">✅ Enregistrer mon entreprise</button></div>'
- +'<div class="card"><h3>👁️ Aperçu sur la facture</h3><div id="apercuFacture"></div></div>'
- +'<div class="card"><h3>💾 Sauvegarde et restauration</h3>'
- +'<p class="small">Les données sont enregistrées sur l’appareil (mode hors connexion). Exporte régulièrement une sauvegarde.</p>'
- +'<button class="btn" onclick="backup()">📥 Télécharger la sauvegarde</button>'
- +'<label>Restaurer une sauvegarde</label><input type="file" accept=".json" onchange="restore(this)">'
- +'<h3>🧹 Application propre</h3>'
- +'<p class="small">Supprime les anciens produits, clients, factures et comptes démo. Tes vraies données restent.</p>'
- +'<button class="btn2" style="width:100%;margin:6px 0" onclick="nettoyerDemo()">🧹 Supprimer les données démo</button>'
- +'<button class="danger" style="width:100%" onclick="resetDB()">🗑️ Tout effacer et recommencer à zéro</button></div>';
- apercuEntreprise();}
-function saveParams(){
- if(!val('eNom')){alert('Saisis le nom de l’entreprise');el('eNom').focus();return;}
- if(val('eEmail')&&val('eEmail').indexOf('@')<0){alert('E-mail incorrect');el('eEmail').focus();return;}
- DB.entreprise={nom:val('eNom'),slogan:val('eSlogan'),logo:val('eLogo')||'🏢',
-  adresse:val('eAdr'),ville:val('eVille'),pays:val('ePays'),tel:val('eTel'),
-  whatsapp:val('eWhatsapp'),email:val('eEmail'),site:val('eSite'),
-  rccm:val('eRccm'),nif:val('eNif'),devise:val('eDevise')||'FCFA',
-  taxe:num('eTaxe'),pied:val('ePied')||'Merci de votre confiance.'};
- log('Informations entreprise modifiées');save();
- el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
- alert('✅ Entreprise enregistrée. Elle s’affichera sur les factures.');
- go('params');}
-function backup(){download('gestion-pro-sauvegarde.json',JSON.stringify(DB,null,2),'application/json');}
-function restore(input){var f=input.files[0];if(!f)return;var r=new FileReader();
- r.onload=function(){try{DB=JSON.parse(r.result);save();alert('✅ Sauvegarde restaurée');start();}
-  catch(e){alert('Fichier invalide');}};r.readAsText(f);}
-function nettoyerDemo(){
- if(!confirm('Supprimer les données démo ?\n\nProduits, clients, fournisseurs, factures et comptes démo seront supprimés.\nTes vraies données restent.\n\nFais d’abord une sauvegarde si tu as un doute.'))return;
- var prodDemo=[11,12,13,14,15,16],cliDemo=[21,22],fournDemo=[31,32];
- var venteDemo=[41,42,43],achatDemo=[51],depDemo=[61,62],userDemo=[2,3,4];
- DB.produits=DB.produits.filter(function(x){return prodDemo.indexOf(x.id)<0;});
- DB.clients=DB.clients.filter(function(x){return cliDemo.indexOf(x.id)<0;});
- DB.fournisseurs=DB.fournisseurs.filter(function(x){return fournDemo.indexOf(x.id)<0;});
- DB.ventes=DB.ventes.filter(function(x){return venteDemo.indexOf(x.id)<0;});
- DB.achats=DB.achats.filter(function(x){return achatDemo.indexOf(x.id)<0;});
- DB.depenses=DB.depenses.filter(function(x){return depDemo.indexOf(x.id)<0;});
- DB.users=DB.users.filter(function(x){return userDemo.indexOf(x.id)<0;});
- if(!DB.users.length)DB.users=[{id:1,nom:'Administrateur',login:'admin',pass:'BAMAKO',role:'admin'}];
- if(DB.entreprise.nom=='Ma Boutique')DB.entreprise.nom='Mon entreprise';
- if(DB.entreprise.adresse=='Bamako, Mali'){DB.entreprise.adresse='';DB.entreprise.ville='Bamako';DB.entreprise.pays='Mali';}
- if(!DB.ventes.length)DB.compteurFacture=1;
- if(!DB.devis.length)DB.compteurDevis=1;
- log('Données démo supprimées');save();
- el('entNom').textContent=DB.entreprise.logo+' '+DB.entreprise.nom;
- alert('✅ Application nettoyée.\nIl ne reste que tes vraies données.');
- go('params');}
-function resetDB(){
- if(!confirm('TOUT effacer ?\n\nEntreprise, produits, clients, fournisseurs, factures, devis, dettes et dépenses seront supprimés.\n\nFais d’abord une sauvegarde.'))return;
- if(!confirm('Tu es sûr ? Cette action ne peut pas être annulée.'))return;
- DB=seed();user=DB.users[0];cart=[];editProduit=null;editClient=null;editFourn=null;
- sessionStorage.setItem('gp_user',user.id);save();start();
- alert('✅ Application propre.\nCommence par Paramètres → Mon entreprise.');}
+function docHTML(x,type){
+ let e=S.entreprise;
+ return `<div class="invHead">${e.logo?`<img src="${e.logo}">`:'<div style="font-size:54px">🏢</div>'}<div><h1 style="margin:0">${esc(e.nom)}</h1><p>${esc(e.slogan||'')}<br>${esc(e.adresse||'')} ${esc(e.ville||'')}, ${esc(e.pays||'')}<br>${esc(e.tel||'')} ${esc(e.email||'')}</p></div></div>
+ <h2>${type==='factures'?'FACTURE':'DEVIS'} ${x.numero}</h2><p>Date : ${x.date}<br>Client : <b>${esc(x.clientNom)}</b> ${esc(x.clientTel||'')}</p>
+ <table><tr><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>${x.lignes.map(l=>`<tr><td>${esc(l.nom)}</td><td>${fmt(l.prix)}</td><td>${l.qte}</td><td>${fmt(l.prix*l.qte)}</td></tr>`).join('')}</table>
+ <div style="text-align:right;margin-top:16px"><p>Sous-total : ${fmt(x.brut)}<br>Remise : - ${fmt(x.remise)}</p><h2>Total : ${fmt(x.total)}</h2><p>Payé : ${fmt(x.paye)}<br><b>Reste à payer : ${fmt(x.total-x.paye)}</b></p></div>
+ <p>Arrêté à la somme de : <b>${letters(x.total)} FCFA</b></p>
+ <div style="display:flex;justify-content:space-between;margin-top:50px"><span>Signature client</span><span>Signature / cachet entreprise</span></div>`;
+}
+function viewDoc(type,id){
+ let x=S[type].find(d=>d.id===id);if(!x)return;
+ document.getElementById('sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${x.numero}</h3><button class="btn small light" onclick="closeModal()">✕ Fermer</button></div>
+ <div style="margin-top:14px">${docHTML(x,type)}</div>
+ <div class="actions"><button class="btn" onclick="printDoc('${type}','${id}')">🖨️ Imprimer / PDF</button>
+ ${x.clientTel?`<button class="btn green" onclick="whatsDoc('${type}','${id}')">WhatsApp</button>`:''}
+ ${type==='factures'&&x.total-x.paye>0?`<button class="btn orange" onclick="closeModal();payDebt('${id}');go('dettes',false)">Encaisser le reste</button>`:''}</div>`;
+ document.getElementById('modal').classList.add('show');
+}
+function closeModal(){stopScan();document.getElementById('modal').classList.remove('show')}
+function printDoc(type,id){let x=S[type].find(d=>d.id===id);document.getElementById('printArea').innerHTML=docHTML(x,type);window.print()}
+function cleanTel(t){let n=String(t).replace(/\D/g,'');if(n.length===8)n='223'+n;return n}
+function openWhats(tel,msg){window.open('https://wa.me/'+cleanTel(tel)+'?text='+encodeURIComponent(msg),'_blank')}
+function whatsDoc(type,id){let x=S[type].find(d=>d.id===id);let lines=x.lignes.map(l=>`• ${l.nom} × ${l.qte} = ${fmt(l.prix*l.qte)}`).join('\n');openWhats(x.clientTel,`${S.entreprise.nom}\n${type==='factures'?'Facture':'Devis'} ${x.numero}\n${lines}\nTotal : ${fmt(x.total)}\nPayé : ${fmt(x.paye)}\nReste : ${fmt(x.total-x.paye)}\nMerci de votre confiance.`)}
 
-save();
-var savedId=sessionStorage.getItem('gp_user');
-if(savedId){var su=DB.users.find(function(x){return x.id==savedId;});if(su){user=su;start();}}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
-</script></body></html>
+function vEntreprise(){
+ let e=S.entreprise;
+ return `${title('Mon entreprise','Le PDG saisit ces informations une seule fois. Elles s’affichent sur les factures, devis, reçus et messages WhatsApp.')}
+ <div class="card"><h3>🏢 Informations</h3>
+ <label>Nom de l’entreprise *</label><input id="eNom" value="${esc(e.nom)}">
+ <label>Slogan / activité</label><input id="eSlogan" value="${esc(e.slogan)}" placeholder="Ex : Vente en gros et détail">
+ <label>Logo de l’entreprise (image)</label>
+ <div class="logoPreview" id="logoPrev">${(tempLogo||e.logo)?`<img src="${tempLogo||e.logo}">`:'🏢'}</div>
+ <input type="file" accept="image/*" onchange="readImage(this,'logo')">
+ <p class="muted">Choisissez la vraie image du logo dans votre téléphone. Elle apparaîtra en haut de l’application et sur les factures.</p>
+ ${(tempLogo||e.logo)?`<button class="btn small red" onclick="tempLogo='REMOVE';document.getElementById('logoPrev').innerHTML='🏢'">Retirer le logo</button>`:''}
+ </div>
+ <div class="card"><h3>📍 Coordonnées</h3>
+ <label>Adresse</label><input id="eAdr" value="${esc(e.adresse)}">
+ <div class="row"><div><label>Ville</label><input id="eVille" value="${esc(e.ville)}"></div><div><label>Pays</label><input id="ePays" value="${esc(e.pays)}"></div></div>
+ <div class="row"><div><label>Téléphone / WhatsApp</label><input id="eTel" inputmode="tel" value="${esc(e.tel)}"></div><div><label>E-mail</label><input id="eEmail" type="email" value="${esc(e.email)}"></div></div>
+ <button class="btn green full" onclick="saveEntreprise()">✅ Enregistrer mon entreprise</button></div>`;
+}
+function saveEntreprise(){
+ if(!val('eNom'))return toast('Nom de l’entreprise obligatoire');
+ S.entreprise={nom:val('eNom'),slogan:val('eSlogan'),logo:tempLogo==='REMOVE'?'':(tempLogo||S.entreprise.logo),adresse:val('eAdr'),ville:val('eVille'),pays:val('ePays'),tel:val('eTel'),email:val('eEmail')};
+ tempLogo='';save();render();toast('Entreprise enregistrée ✅');
+}
+
+function vSauvegarde(){
+ return `${title('Sauvegarde','Protégez vos produits, clients, factures et dettes.')}
+ <div class="card"><h3>💾 Télécharger la sauvegarde</h3><p class="muted">Gardez ce fichier dans WhatsApp, Drive ou un autre téléphone.</p><button class="btn full" onclick="downloadBackup()">⬇️ Télécharger la sauvegarde</button></div>
+ <div class="card"><h3>📥 Restaurer une sauvegarde</h3><input type="file" accept=".json,application/json" onchange="restoreBackup(this)"><p class="muted">Attention : la restauration remplace les données actuelles.</p></div>
+ <div class="card"><h3>⚠️ Réinitialiser</h3><p class="muted">Supprime toutes les données de cette application sur cet appareil.</p><button class="btn red" onclick="resetAll()">Tout supprimer</button></div>`;
+}
+function downloadBackup(){let blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde-bpm-'+today()+'.json';a.click()}
+function restoreBackup(input){let f=input.files[0];if(!f)return;f.text().then(t=>{try{let x=JSON.parse(t);if(!x.entreprise)throw 0;S=Object.assign(def(),x);save();render();toast('Sauvegarde restaurée ✅')}catch(e){toast('Fichier de sauvegarde invalide')}})}
+function resetAll(){if(confirm('Tout supprimer ? Faites d’abord une sauvegarde.')){S=def();cart=[];save();go('accueil',false)}}
+
+function vSecurite(){
+ return `${title('Sécurité','Protégez l’accès à votre application.')}
+ <div class="card"><h3>🔐 Changer le mot de passe</h3>
+ <label>Mot de passe actuel</label><input id="oldPass" type="password">
+ <label>Nouveau mot de passe</label><input id="newPass" type="password">
+ <button class="btn full" onclick="changePass()">✅ Enregistrer</button></div>`;
+}
+function changePass(){if(val('oldPass')!==S.settings.password)return toast('Mot de passe actuel incorrect');if(val('newPass').length<4)return toast('Au moins 4 caractères');S.settings.password=val('newPass');save();toast('Mot de passe changé ✅')}
+
+function readImage(input,kind){
+ let f=input.files[0];if(!f)return;
+ let img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{let max=kind==='logo'?512:700;let scale=Math.min(1,max/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);let data=c.toDataURL('image/png');
+  if(kind==='logo'){tempLogo=data;document.getElementById('logoPrev').innerHTML=`<img src="${data}">`;toast('Logo choisi. Touchez Enregistrer ✅')}
+  else{tempPhoto=data;document.getElementById('photoPrev').innerHTML=`<div class="logoPreview"><img src="${data}"></div>`;toast('Photo choisie ✅')}
+  URL.revokeObjectURL(url)};
+ img.src=url;
+}
+
+async function startScan(){
+ document.getElementById('sheet').innerHTML=`<div style="display:flex;justify-content:space-between"><h3 style="margin:0">📷 Scanner un code-barres</h3><button class="btn small light" onclick="closeModal()">✕ Fermer</button></div>
+ <video id="scanVideo" autoplay playsinline style="width:100%;border-radius:18px;margin-top:14px;background:#000"></video>
+ <p class="muted" id="scanMsg">Autorisez la caméra, puis montrez le code-barres.</p>
+ <label>Ou saisir le code manuellement</label><input id="manualCode" placeholder="Code-barres"><button class="btn full" onclick="handleCode(val('manualCode'))">Valider le code</button>`;
+ document.getElementById('modal').classList.add('show');
+ try{
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  let v=document.getElementById('scanVideo');v.srcObject=scanStream;
+  if('BarcodeDetector' in window){
+   let det=new BarcodeDetector();
+   let loop=async()=>{if(!scanStream)return;try{let codes=await det.detect(v);if(codes.length){handleCode(codes[0].rawValue);return}}catch(e){}requestAnimationFrame(loop)};loop();
+  }else document.getElementById('scanMsg').textContent='Scanner automatique non disponible sur ce téléphone. Saisissez le code manuellement.';
+ }catch(e){document.getElementById('scanMsg').textContent='Caméra non autorisée. Saisissez le code manuellement.'}
+}
+function stopScan(){if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+function handleCode(code){if(!code)return;let p=S.produits.find(x=>x.code===code);closeModal();if(p){addCart(p.id)}else toast('Produit introuvable pour ce code : '+code)}
+
+function letters(n){
+ n=Math.round(Number(n)||0);if(n===0)return'zéro';
+ const u=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+ const d=['','','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+ function below100(x){if(x<20)return u[x];let t=Math.floor(x/10),r=x%10;if(t===7||t===9)return d[t]+(r===1&&t===7?'-et-':'-')+u[10+r];if(r===0)return d[t]+(t===8?'s':'');if(r===1&&t!==8)return d[t]+'-et-un';return d[t]+'-'+u[r]}
+ function below1000(x){let h=Math.floor(x/100),r=x%100;let s='';if(h)s+=(h===1?'cent':u[h]+' cent'+(r?'':'s'));if(r)s+=(s?' ':'')+below100(r);return s}
+ let parts=[],scales=[[1000000,'million'],[1000,'mille']];
+ for(let [v,name] of scales){if(n>=v){let q=Math.floor(n/v);parts.push((name==='mille'&&q===1?'mille':below1000(q)+' '+name+(name==='million'&&q>1?'s':'')));n%=v}}
+ if(n)parts.push(below1000(n));
+ return parts.join(' ');
+}
+
+function doLogin(){
+ if(val('loginUser')==='admin'&&val('loginPass')===S.settings.password){sessionStorage.setItem('bpm_logged','1');document.getElementById('login').style.display='none';render()}
+ else document.getElementById('loginMsg').textContent='Identifiant ou mot de passe incorrect.';
+}
+function logout(){sessionStorage.removeItem('bpm_logged');document.getElementById('login').style.display='grid'}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+if(sessionStorage.getItem('bpm_logged')!=='1')document.getElementById('login').style.display='grid';
+render();
+</script>
+</body>
+</html>
